@@ -1,3 +1,4 @@
+
 CollabLance - Freelancing & Real-Time Team Collaboration Platform
 JavaSpring BootSpring CloudReactMySQLWebSocket
 
@@ -160,7 +161,15 @@ Route Pattern	Target Microservice	Functionality
 License
 This project is created and maintained by Madhav Saxena and team for academic & software engineering demonstration purposes. All rights reserved.
 <img width="1917" height="897" alt="Screenshot 2026-11-29 114401" src="https://github.com/user-attachments/assets/e73fc28e-c53c-4c3d-9b12-ba362ae2c33c" />
+
 <img width="1917" height="870" alt="Screenshot 2026-11-29 114412" src="https://github.com/user-attachments/assets/d1dfbb5e-5ff0-4f98-bc3d-1c548e382d99" />
+
 <img width="1917" height="910" alt="Screenshot 2026-11-29 114421" src="https://github.com/user-attachments/assets/94ceacdf-a760-4755-ba22-1dcefcd8a4c4" />
+
 <img width="1917" height="890" alt="Screenshot 2026-11-29 114433" src="https://github.com/user-attachments/assets/aaef8b9f-e06c-4ee1-b589-9dd1bc479b20" />
 
+<img width="1917" height="892" alt="Screenshot 2026-11-29 115033" src="https://github.com/user-attachments/assets/f0961bd4-b40b-4264-91e6-a5f9fb3ca608" />
+
+<img width="1917" height="906" alt="Screenshot 2026-11-29 115041" src="https://github.com/user-attachments/assets/e8a58de9-660c-4567-960e-11615a1fb3d0" />
+
+<img width="1917" height="901" alt="Screenshot 2026-11-29 115055" src="https://github.com/user-attachments/assets/cd16b872-2ad6-4403-b8e6-4c922d17657d" />
