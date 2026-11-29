@@ -1,9 +1,9 @@
-🚀 CollabLance - Freelancing & Real-Time Team Collaboration Platform
+CollabLance - Freelancing & Real-Time Team Collaboration Platform
 JavaSpring BootSpring CloudReactMySQLWebSocket
 
 CollabLance is an enterprise-grade, microservices-driven freelancing and real-time team collaboration platform. It bridges the gap between project owners and freelancers by providing seamless project management, role-based hiring, real-time WebSocket chat with file sharing, and interactive Kanban boards for task management.
 
-📜 Table of Contents
+Table of Contents
 Team Members
 Key Features
 System Architecture
@@ -13,40 +13,40 @@ Getting Started & Installation
 API Route Mapping
 License
 
-👥 Team Members
+Team Members
 
 Name Role	Responsibilities
 
-Madhav Saxena	👑 Team Lead	Project Architecture, Gateway & Service Routing, Core Features
+Madhav Saxena	Team Lead	Project Architecture, Gateway & Service Routing, Core Features, Microservices Development, JwtAuthentication
 
-Anshita Aseri	💻 Team Member	Microservice Development & Frontend Integration
+Anshita Aseri	Team Member Frontend Integration
 
-Aniruddha Raut	💻 Team Member	Backend API & Database Management
+Aniruddha Raut	Team Member	Backend API & Database Management
 
-Aditi Deo	💻 Team Member	UI/UX & Frontend Components
+Aditi Deo	 Team Member	UI/UX & Frontend Components
 
 
-✨ Key Features
+Key Features
 
-🔑 Auth & User Management (auth-service)
+Auth & User Management (auth-service)
 Secure Authentication: JWT-based login, registration, email verification, and password reset tokens.
 Developer Profiles: Bio management, skill tagging, and PDF resume/certification uploads.
 
-📋 Project Management (project-service)
+Project Management (project-service)
 Project Marketplace: Create, search, filter, and apply to freelancing projects.
 Role Requirements: Define custom role openings per project (e.g., Frontend Developer, Backend Dev).
 Application Tracking: Accept/Reject applicant workflows and automatic team formation.
 Reports & Moderation: User reporting system and project moderation.
 
-💬 Real-Time Collaboration & Tasks (collaboration-service)
+Real-Time Collaboration & Tasks (collaboration-service)
 Real-Time Live Chat: Powered by WebSocket and STOMP protocol with SockJS fallback.
 File Sharing: Upload and exchange images, notes, and documentation inside project chat rooms.
 Kanban Board: Drag-and-drop task status tracking (TODO, IN_PROGRESS, DONE).
 
-🛡️ Admin Management
+Admin Management
 Platform activity monitoring, user moderation, and category management.
 
-🏗️ System Architecture
+System Architecture
 The project follows a decoupled Microservices Architecture coordinated by Netflix Eureka Service Registry and unified under Spring Cloud API Gateway:
 
 
@@ -78,14 +78,14 @@ The project follows a decoupled Microservices Architecture coordinated by Netfli
                                  +--------------------+
 
                                  
-🚀 Microservices Breakdown
+=>Microservices Breakdown
 Service	Port	Description
-🪐 Eureka Server	8761	Service Registry & Discovery Server
-🛡️ API Gateway	8080	Unified API entry point with CORS configuration & load balancing
-🔐 Auth Service	8081	Authentication, User Profiles, JWT Tokens, Email Services
-📦 Project Service	8082	Projects, Categories, Role Requirements & Applications
-💬 Collaboration Service	8083	Real-time WebSocket Chat, Task Management (Kanban), File Uploads
-💻 Frontend	3000	Single Page Application built with React 19 & Bootstrap
+Eureka Server	8761	Service Registry & Discovery Server
+API Gateway	8080	Unified API entry point with CORS configuration & load balancing
+Auth Service	8081	Authentication, User Profiles, JWT Tokens, Email Services
+Project Service	8082	Projects, Categories, Role Requirements & Applications
+Collaboration Service	8083	Real-time WebSocket Chat, Task Management (Kanban), File Uploads
+Frontend	3000	Single Page Application built with React 19 & Bootstrap
 
 🛠️ Tech Stack
 Backend
@@ -146,7 +146,7 @@ npm install
 npm start
 Visit http://localhost:3000 in your browser!
 
-🛣️ API Route Mapping
+API Route Mapping
 All frontend requests route through API Gateway on http://localhost:8080:
 
 Route Pattern	Target Microservice	Functionality
@@ -157,5 +157,10 @@ Route Pattern	Target Microservice	Functionality
 /api/tasks/**	COLLABORATION-SERVICE	Kanban board task management
 /api/chat/**	COLLABORATION-SERVICE	Real-time messaging & history
 
-📜 License
+License
 This project is created and maintained by Madhav Saxena and team for academic & software engineering demonstration purposes. All rights reserved.
+<img width="1917" height="897" alt="Screenshot 2026-11-29 114401" src="https://github.com/user-attachments/assets/e73fc28e-c53c-4c3d-9b12-ba362ae2c33c" />
+<img width="1917" height="870" alt="Screenshot 2026-11-29 114412" src="https://github.com/user-attachments/assets/d1dfbb5e-5ff0-4f98-bc3d-1c548e382d99" />
+<img width="1917" height="910" alt="Screenshot 2026-11-29 114421" src="https://github.com/user-attachments/assets/94ceacdf-a760-4755-ba22-1dcefcd8a4c4" />
+<img width="1917" height="890" alt="Screenshot 2026-11-29 114433" src="https://github.com/user-attachments/assets/aaef8b9f-e06c-4ee1-b589-9dd1bc479b20" />
+
