@@ -55,22 +55,18 @@ public class AuthService {
             user.setSkills(request.getSkills().trim());
         }
 
-        // Verification token setup
         String verificationToken = UUID.randomUUID().toString();
         user.setVerificationToken(verificationToken);
         user.setTokenExpiry(LocalDateTime.now().plusDays(1));
 
-        // Save User
         User saved = userRepository.save(user);
 
-        // Dispatch verification email safely
         try {
             emailService.sendVerificationEmail(saved.getEmail(), verificationToken);
         } catch (Exception e) {
             System.err.println("Failed to send verification email: " + e.getMessage());
         }
 
-        // Safe JWT generation
         String token = "";
         try {
             token = jwtUtil.generateToken(saved.getEmail(), saved.getRole().name(), saved.getId());

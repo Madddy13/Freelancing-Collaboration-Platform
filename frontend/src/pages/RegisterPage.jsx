@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import API from '../api/axiosInstance';
 import { useNavigate, Link } from 'react-router-dom';
 
-// Professional SVG Icons
 const MailIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B7280" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <rect x="2" y="4" width="20" height="16" rx="2"></rect>
@@ -98,7 +97,8 @@ export default function RegisterPage() {
     setStrength(s);
   }, [password]);
 
-  const strengthColors = ['#2D2D3F','#EF4444','#F97316','#F59E0B','#10B981','#7C3AED'];
+  const strengthBgClasses = ['bg-[#2D2D3F]','bg-[#EF4444]','bg-[#F97316]','bg-[#F59E0B]','bg-[#10B981]','bg-[#7C3AED]'];
+  const strengthTextClasses = ['text-[#2D2D3F]','text-[#EF4444]','text-[#F97316]','text-[#F59E0B]','text-[#10B981]','text-[#7C3AED]'];
   const strengthLabels = ['','Too Weak','Weak','Fair','Good','Strong'];
 
   const handleRegister = async (e) => {
@@ -130,44 +130,39 @@ export default function RegisterPage() {
   };
 
   return (
-    <div style={s.page}>
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-        @keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
-        @keyframes spin{to{transform:rotate(360deg)}}
-        .reg-card{animation:fadeUp 0.5s ease both;}
-        .inp:focus{border-color:#7C3AED !important;box-shadow:0 0 0 3px rgba(124,58,237,0.2) !important;background:#0D0E15 !important;}
-        .role-opt{transition:all 0.2s ease !important;}
-        .role-opt:hover{transform:translateY(-2px) !important;}
-        .reg-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 28px rgba(124,58,237,0.55) !important;}
-        .reg-btn{transition:all 0.2s ease !important;}
-        body{background:#090A0F !important;}
-      `}</style>
+    <div className="min-h-screen w-full flex font-sans bg-[#090A0F] relative overflow-x-hidden">
+      <div className="fixed -top-[10%] left-[20%] w-[60vw] h-[50vh] bg-[radial-gradient(ellipse,rgba(124,58,237,0.1)_0%,transparent_70%)] pointer-events-none z-0" />
 
-      {/* Ambient glow */}
-      <div style={{ position:'fixed', top:'-10%', left:'20%', width:'60vw', height:'50vh', background:'radial-gradient(ellipse,rgba(124,58,237,0.1) 0%,transparent 70%)', pointerEvents:'none', zIndex:0 }} />
-
-      {/* LEFT PANEL */}
-      <div style={s.left}>
-        <div style={s.leftContent}>
-          <div style={s.logo}>
-            <div style={s.logoIcon}><RocketIcon /></div>
-            <span style={s.logoText}>Collab<span style={{ color:'#7C3AED' }}>Lance</span></span>
+      <div className="flex-1 flex items-center justify-center py-[60px] px-[5%] relative z-[1]">
+        <div className="max-w-[480px] w-full">
+          <div className="flex items-center gap-3 mb-12">
+            <div className="w-11 h-11 rounded-[12px] bg-[linear-gradient(135deg,#7C3AED,#6366F1)] flex items-center justify-center shadow-[0_4px_16px_rgba(124,58,237,0.5)]">
+              <RocketIcon />
+            </div>
+            <span className="text-[22px] font-extrabold text-[#F9FAFB] tracking-[-0.5px]">
+              Collab<span className="text-[#7C3AED]">Lance</span>
+            </span>
           </div>
-          <h1 style={s.heroText}>Join thousands of professionals today.</h1>
-          <p style={s.heroSub}>Whether you're a client or a freelancer — CollabLance is where careers are built.</p>
+          <h1 className="text-[40px] font-extrabold text-[#F9FAFB] leading-[1.2] m-0 mb-4 tracking-[-0.5px]">
+            Join thousands of professionals today.
+          </h1>
+          <p className="text-[15px] text-[#6B7280] leading-[1.7] m-0 mb-10">
+            Whether you're a client or a freelancer — CollabLance is where careers are built.
+          </p>
 
-          <div style={s.features}>
+          <div className="flex flex-col gap-5">
             {[
               [<BoltIcon key="bolt"/>,'Fast Hiring','Get proposals within 24 hours'],
               [<ShieldIcon key="shield"/>,'Secure Payments','Milestone-based with full protection'],
               [<GlobeIcon key="globe"/>,'Global Network','Access talent from 150+ countries'],
             ].map(([icon, title, desc]) => (
-              <div key={title} style={s.featureRow}>
-                <div style={s.featureIcon}>{icon}</div>
+              <div key={title} className="flex items-start gap-4">
+                <div className="w-[42px] h-[42px] rounded-[12px] bg-[rgba(124,58,237,0.1)] border border-[rgba(124,58,237,0.2)] flex items-center justify-center shrink-0">
+                  {icon}
+                </div>
                 <div>
-                  <div style={s.featureTitle}>{title}</div>
-                  <div style={s.featureDesc}>{desc}</div>
+                  <div className="font-bold text-[#F9FAFB] text-[15px] mb-[3px]">{title}</div>
+                  <div className="text-[13px] text-[#6B7280] leading-[1.5]">{desc}</div>
                 </div>
               </div>
             ))}
@@ -175,45 +170,55 @@ export default function RegisterPage() {
         </div>
       </div>
 
-      {/* RIGHT PANEL */}
-      <div style={s.right}>
-        <div className="reg-card" style={s.card}>
-          <div style={{ marginBottom:'24px' }}>
-            <h2 style={s.cardTitle}>Create Your Account</h2>
-            <p style={s.cardSub}>Join CollabLance as a Client or Freelancer</p>
+      <div className="flex-1 max-w-[640px] flex items-center justify-center py-12 px-[5%] border-l border-[#2D2D3F] bg-[rgba(13,14,21,0.6)] backdrop-blur-[20px] relative z-[1]">
+        <div className="animate-fade-up-lg bg-[#13141C] border border-[#2D2D3F] rounded-[24px] p-10 w-full max-w-[520px] shadow-[0_8px_40px_rgba(0,0,0,0.5)]">
+          <div className="mb-6">
+            <h2 className="text-[24px] font-extrabold text-[#F9FAFB] m-0 mb-1.5 tracking-[-0.3px]">
+              Create Your Account
+            </h2>
+            <p className="text-[14px] text-[#6B7280] m-0">Join CollabLance as a Client or Freelancer</p>
           </div>
 
           {error && (
-            <div style={s.errorBox}>
-              <span style={{ color: '#EF4444', fontWeight: 'bold' }}>!</span> {error}
+            <div className="bg-[rgba(239,68,68,0.1)] border border-[rgba(239,68,68,0.25)] text-[#F87171] rounded-[10px] py-3 px-3.5 text-[13px] mb-4 flex items-center gap-2">
+              <span className="text-[#EF4444] font-bold">!</span> {error}
             </div>
           )}
 
-          {/* STEP 1: Role */}
           {step === 1 && (
             <div>
-              <p style={s.stepLabel}>First, tell us who you are:</p>
-              <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'16px', marginBottom:'24px' }}>
+              <p className="text-[13px] text-[#9CA3AF] mb-4 font-medium">First, tell us who you are:</p>
+              <div className="grid grid-cols-2 gap-4 mb-6">
                 {[
-                  { val:'ROLE_CLIENT', icon:<BriefcaseIcon />, title:"I'm a Client", sub:'I want to hire talent', activeColor:'#7C3AED', activeBg:'rgba(124,58,237,0.12)' },
-                  { val:'ROLE_FREELANCER', icon:<CodeIcon />, title:"I'm a Freelancer", sub:'I want to find work', activeColor:'#10B981', activeBg:'rgba(16,185,129,0.1)' },
+                  {
+                    val: 'ROLE_CLIENT',
+                    icon: <BriefcaseIcon />,
+                    title: "I'm a Client",
+                    sub: 'I want to hire talent',
+                    activeClasses: 'border-[#7C3AED] bg-[rgba(124,58,237,0.12)] shadow-[0_0_24px_#7C3AED25]',
+                    badgeClass: 'bg-[#7C3AED]',
+                  },
+                  {
+                    val: 'ROLE_FREELANCER',
+                    icon: <CodeIcon />,
+                    title: "I'm a Freelancer",
+                    sub: 'I want to find work',
+                    activeClasses: 'border-[#10B981] bg-[rgba(16,185,129,0.1)] shadow-[0_0_24px_#10B98125]',
+                    badgeClass: 'bg-[#10B981]',
+                  },
                 ].map(opt => (
                   <div
                     key={opt.val}
-                    className="role-opt"
                     onClick={() => setRole(opt.val)}
-                    style={{
-                      padding:'24px 16px', borderRadius:'14px', textAlign:'center', cursor:'pointer',
-                      border:`2px solid ${role === opt.val ? opt.activeColor : '#2D2D3F'}`,
-                      background: role === opt.val ? opt.activeBg : '#0D0E15',
-                      boxShadow: role === opt.val ? `0 0 24px ${opt.activeColor}25` : 'none',
-                    }}
+                    className={`py-6 px-4 rounded-[14px] text-center cursor-pointer border-2 transition-all duration-200 hover:-translate-y-0.5 ${
+                      role === opt.val ? opt.activeClasses : 'border-[#2D2D3F] bg-[#0D0E15] shadow-none'
+                    }`}
                   >
-                    <div style={{ display:'flex', justifyContent:'center', marginBottom:'10px' }}>{opt.icon}</div>
-                    <div style={{ fontWeight:700, fontSize:'15px', color:'#F9FAFB', marginBottom:'4px' }}>{opt.title}</div>
-                    <div style={{ fontSize:'12px', color:'#6B7280' }}>{opt.sub}</div>
+                    <div className="flex justify-center mb-2.5">{opt.icon}</div>
+                    <div className="font-bold text-[15px] text-[#F9FAFB] mb-1">{opt.title}</div>
+                    <div className="text-[12px] text-[#6B7280]">{opt.sub}</div>
                     {role === opt.val && (
-                      <div style={{ marginTop:'10px', background: opt.activeColor, color:'#fff', borderRadius:'20px', padding:'3px 12px', fontSize:'11px', fontWeight:700, display:'inline-block' }}>
+                      <div className={`mt-2.5 ${opt.badgeClass} text-white rounded-[20px] py-[3px] px-3 text-[11px] font-bold inline-block`}>
                         Selected ✓
                       </div>
                     )}
@@ -221,207 +226,170 @@ export default function RegisterPage() {
                 ))}
               </div>
               <button
-                className="reg-btn"
                 onClick={() => {
                   if (!role) { setError('Please select your role.'); return; }
                   setError(''); setStep(2);
                 }}
-                style={{
-                  ...s.submitBtn,
-                  background: role ? 'linear-gradient(135deg, #7C3AED, #6366F1)' : '#1A1B26',
-                  color: role ? '#F9FAFB' : '#4B5563',
-                  cursor: role ? 'pointer' : 'default',
-                  boxShadow: role ? '0 4px 16px rgba(124,58,237,0.4)' : 'none',
-                }}
+                className={`w-full p-3.5 border-0 rounded-[10px] text-[15px] font-bold font-sans flex items-center justify-center gap-2 transition-all duration-200 hover:enabled:-translate-y-0.5 hover:enabled:shadow-[0_8px_28px_rgba(124,58,237,0.55)] ${
+                  role
+                    ? 'bg-[linear-gradient(135deg,#7C3AED,#6366F1)] text-[#F9FAFB] cursor-pointer shadow-[0_4px_16px_rgba(124,58,237,0.4)]'
+                    : 'bg-[#1A1B26] text-[#4B5563] cursor-default shadow-none'
+                }`}
               >Continue</button>
             </div>
           )}
 
-          {/* STEP 2: Form */}
           {step === 2 && (
-            <form onSubmit={handleRegister} style={{ display:'flex', flexDirection:'column', gap:'16px' }}>
-              <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:'4px' }}>
-                <button type="button" onClick={() => setStep(1)} style={{ background:'none', border:'none', color:'#7C3AED', cursor:'pointer', fontSize:'13px', fontWeight:600, padding:0, fontFamily:'Inter, sans-serif' }}>
+            <form onSubmit={handleRegister} className="flex flex-col gap-4">
+              <div className="flex items-center justify-between mb-1">
+                <button
+                  type="button"
+                  onClick={() => setStep(1)}
+                  className="bg-transparent border-0 text-[#7C3AED] cursor-pointer text-[13px] font-semibold p-0 font-sans"
+                >
                   ← Change Role
                 </button>
-                <span style={{
-                  background: role === 'ROLE_CLIENT' ? 'rgba(124,58,237,0.15)' : 'rgba(16,185,129,0.12)',
-                  color: role === 'ROLE_CLIENT' ? '#A855F7' : '#34D399',
-                  padding:'3px 12px', borderRadius:'20px', fontSize:'11px', fontWeight:700,
-                  border: `1px solid ${role === 'ROLE_CLIENT' ? 'rgba(124,58,237,0.3)' : 'rgba(16,185,129,0.3)'}`,
-                }}>
+                <span
+                  className={`py-[3px] px-3 rounded-[20px] text-[11px] font-bold border ${
+                    role === 'ROLE_CLIENT'
+                      ? 'bg-[rgba(124,58,237,0.15)] text-[#A855F7] border-[rgba(124,58,237,0.3)]'
+                      : 'bg-[rgba(16,185,129,0.12)] text-[#34D399] border-[rgba(16,185,129,0.3)]'
+                  }`}
+                >
                   {role === 'ROLE_CLIENT' ? 'Client' : 'Freelancer'}
                 </span>
               </div>
 
-              <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'14px' }}>
+              <div className="grid grid-cols-2 gap-3.5">
                 <div>
-                  <label style={s.label}>First Name</label>
-                  <input className="inp" type="text" value={firstName} onChange={e => setFirstName(e.target.value)} placeholder="John" required style={s.input} />
-                </div>
-                <div>
-                  <label style={s.label}>Last Name</label>
-                  <input className="inp" type="text" value={lastName} onChange={e => setLastName(e.target.value)} placeholder="Doe" required style={s.input} />
-                </div>
-              </div>
-
-              <div>
-                <label style={s.label}>Email Address</label>
-                <div style={{ position:'relative' }}>
-                  <span style={s.inputIcon}><MailIcon /></span>
-                  <input className="inp" type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="john@example.com" required style={{ ...s.input, paddingLeft:'40px' }} />
-                </div>
-              </div>
-
-              <div>
-                <label style={s.label}>Password</label>
-                <div style={{ position:'relative' }}>
-                  <span style={s.inputIcon}><LockIcon /></span>
+                  <label className="block text-[11px] font-bold text-[#6B7280] uppercase tracking-[0.5px] mb-1.5">
+                    First Name
+                  </label>
                   <input
-                    className="inp"
+                    type="text"
+                    value={firstName}
+                    onChange={e => setFirstName(e.target.value)}
+                    placeholder="John"
+                    required
+                    className="w-full py-3 px-3.5 bg-[#0D0E15] border-[1.5px] border-[#2D2D3F] rounded-[10px] text-[#F9FAFB] text-[14px] font-sans outline-none focus:outline-none focus:ring-0 focus:border-[#7C3AED] focus:shadow-[0_0_0_3px_rgba(124,58,237,0.2)] focus:bg-[#0D0E15] transition-all duration-200 box-border"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-[#6B7280] uppercase tracking-[0.5px] mb-1.5">
+                    Last Name
+                  </label>
+                  <input
+                    type="text"
+                    value={lastName}
+                    onChange={e => setLastName(e.target.value)}
+                    placeholder="Doe"
+                    required
+                    className="w-full py-3 px-3.5 bg-[#0D0E15] border-[1.5px] border-[#2D2D3F] rounded-[10px] text-[#F9FAFB] text-[14px] font-sans outline-none focus:outline-none focus:ring-0 focus:border-[#7C3AED] focus:shadow-[0_0_0_3px_rgba(124,58,237,0.2)] focus:bg-[#0D0E15] transition-all duration-200 box-border"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-[#6B7280] uppercase tracking-[0.5px] mb-1.5">
+                  Email Address
+                </label>
+                <div className="relative">
+                  <span className="absolute left-[13px] top-1/2 -translate-y-1/2 flex items-center pointer-events-none z-[1]">
+                    <MailIcon />
+                  </span>
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={e => setEmail(e.target.value)}
+                    placeholder="john@example.com"
+                    required
+                    className="w-full py-3 pr-3.5 pl-10 bg-[#0D0E15] border-[1.5px] border-[#2D2D3F] rounded-[10px] text-[#F9FAFB] text-[14px] font-sans outline-none focus:outline-none focus:ring-0 focus:border-[#7C3AED] focus:shadow-[0_0_0_3px_rgba(124,58,237,0.2)] focus:bg-[#0D0E15] transition-all duration-200 box-border"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-[#6B7280] uppercase tracking-[0.5px] mb-1.5">
+                  Password
+                </label>
+                <div className="relative">
+                  <span className="absolute left-[13px] top-1/2 -translate-y-1/2 flex items-center pointer-events-none z-[1]">
+                    <LockIcon />
+                  </span>
+                  <input
                     type={showPwd ? 'text' : 'password'}
                     value={password}
                     onChange={e => setPassword(e.target.value)}
                     placeholder="Min. 6 characters"
                     minLength={6}
                     required
-                    style={{ ...s.input, paddingLeft:'40px', paddingRight:'42px' }}
+                    className="w-full py-3 pr-[42px] pl-10 bg-[#0D0E15] border-[1.5px] border-[#2D2D3F] rounded-[10px] text-[#F9FAFB] text-[14px] font-sans outline-none focus:outline-none focus:ring-0 focus:border-[#7C3AED] focus:shadow-[0_0_0_3px_rgba(124,58,237,0.2)] focus:bg-[#0D0E15] transition-all duration-200 box-border"
                   />
-                  <button type="button" onClick={() => setShowPwd(!showPwd)} style={s.eyeBtn} title={showPwd ? "Hide Password" : "Show Password"}>
+                  <button
+                    type="button"
+                    onClick={() => setShowPwd(!showPwd)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 bg-transparent border-0 cursor-pointer flex items-center p-0"
+                    title={showPwd ? "Hide Password" : "Show Password"}
+                  >
                     {showPwd ? <EyeOffIcon /> : <EyeIcon />}
                   </button>
                 </div>
                 {password && (
-                  <div style={{ marginTop:'8px' }}>
-                    <div style={{ display:'flex', gap:'4px', marginBottom:'4px' }}>
+                  <div className="mt-2">
+                    <div className="flex gap-1 mb-1">
                       {[1,2,3,4,5].map(i => (
-                        <div key={i} style={{ flex:1, height:'3px', borderRadius:'4px', background: i <= strength ? strengthColors[strength] : '#2D2D3F', transition:'background 0.3s' }} />
+                        <div
+                          key={i}
+                          className={`flex-1 h-[3px] rounded-[4px] transition-[background] duration-300 ${
+                            i <= strength ? strengthBgClasses[strength] : 'bg-[#2D2D3F]'
+                          }`}
+                        />
                       ))}
                     </div>
-                    <span style={{ fontSize:'11px', color: strengthColors[strength], fontWeight:600 }}>{strengthLabels[strength]}</span>
+                    <span className={`text-[11px] font-semibold ${strengthTextClasses[strength]}`}>
+                      {strengthLabels[strength]}
+                    </span>
                   </div>
                 )}
               </div>
 
-              {/* Freelancer Skills */}
               {role === 'ROLE_FREELANCER' && (
                 <div>
-                  <label style={s.label}>Skills (Comma-Separated) *</label>
+                  <label className="block text-[11px] font-bold text-[#6B7280] uppercase tracking-[0.5px] mb-1.5">
+                    Skills (Comma-Separated) *
+                  </label>
                   <input
-                    className="inp"
                     type="text"
                     value={skills}
                     onChange={e => setSkills(e.target.value)}
                     placeholder="e.g. React, Java, Spring Boot, MySQL"
                     required
-                    style={s.input}
+                    className="w-full py-3 px-3.5 bg-[#0D0E15] border-[1.5px] border-[#2D2D3F] rounded-[10px] text-[#F9FAFB] text-[14px] font-sans outline-none focus:outline-none focus:ring-0 focus:border-[#7C3AED] focus:shadow-[0_0_0_3px_rgba(124,58,237,0.2)] focus:bg-[#0D0E15] transition-all duration-200 box-border"
                   />
                 </div>
               )}
 
               <button
-                className="reg-btn"
                 type="submit"
                 disabled={loading}
-                style={{ ...s.submitBtn, opacity: loading ? 0.7 : 1, cursor: loading ? 'not-allowed' : 'pointer', marginTop:'6px' }}
+                className={`w-full p-3.5 mt-1.5 bg-[linear-gradient(135deg,#7C3AED,#6366F1)] text-[#F9FAFB] border-0 rounded-[10px] text-[15px] font-bold font-sans flex items-center justify-center gap-2 shadow-[0_4px_16px_rgba(124,58,237,0.4)] transition-all duration-200 hover:enabled:-translate-y-0.5 hover:enabled:shadow-[0_8px_28px_rgba(124,58,237,0.55)] ${
+                  loading ? 'opacity-70 cursor-not-allowed' : 'opacity-100 cursor-pointer'
+                }`}
               >
                 {loading
-                  ? <><span style={s.spinner} /> Creating Account...</>
+                  ? <><span className="inline-block w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin-fast" /> Creating Account...</>
                   : 'Create Account'
                 }
               </button>
             </form>
           )}
 
-          <p style={{ textAlign:'center', marginTop:'24px', fontSize:'14px', color:'#6B7280' }}>
+          <p className="text-center mt-6 text-[14px] text-[#6B7280]">
             Already have an account?{' '}
-            <Link to="/login" style={{ color:'#A855F7', fontWeight:700 }}>Log In</Link>
+            <Link to="/login" className="text-[#A855F7] font-bold">Log In</Link>
           </p>
         </div>
       </div>
     </div>
   );
 }
-
-const s = {
-  page: {
-    minHeight:'100vh',
-    width:'100%',
-    display:'flex',
-    fontFamily:'Inter, sans-serif',
-    background:'#090A0F',
-    position:'relative',
-    overflowX:'hidden',
-  },
-  left: {
-    flex:1,
-    display:'flex', alignItems:'center', justifyContent:'center',
-    padding:'60px 5%', position:'relative', zIndex:1,
-  },
-  leftContent: { maxWidth:'480px', width:'100%' },
-  logo: { display:'flex', alignItems:'center', gap:'12px', marginBottom:'48px' },
-  logoIcon: {
-    width:'44px', height:'44px', borderRadius:'12px',
-    background:'linear-gradient(135deg,#7C3AED,#6366F1)',
-    display:'flex', alignItems:'center', justifyContent:'center',
-    boxShadow:'0 4px 16px rgba(124,58,237,0.5)',
-  },
-  logoText: { fontSize:'22px', fontWeight:800, color:'#F9FAFB', letterSpacing:'-0.5px' },
-  heroText: { fontSize:'40px', fontWeight:800, color:'#F9FAFB', lineHeight:1.2, margin:'0 0 16px', letterSpacing:'-0.5px' },
-  heroSub: { fontSize:'15px', color:'#6B7280', lineHeight:1.7, margin:'0 0 40px' },
-  features: { display:'flex', flexDirection:'column', gap:'20px' },
-  featureRow: { display:'flex', alignItems:'flex-start', gap:'16px' },
-  featureIcon: {
-    width:'42px', height:'42px', borderRadius:'12px',
-    background:'rgba(124,58,237,0.1)', border:'1px solid rgba(124,58,237,0.2)',
-    display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0,
-  },
-  featureTitle: { fontWeight:700, color:'#F9FAFB', fontSize:'15px', marginBottom:'3px' },
-  featureDesc: { fontSize:'13px', color:'#6B7280', lineHeight:1.5 },
-  right: {
-    flex: 1,
-    maxWidth:'640px',
-    display:'flex', alignItems:'center', justifyContent:'center',
-    padding:'48px 5%',
-    borderLeft:'1px solid #2D2D3F',
-    background:'rgba(13,14,21,0.6)',
-    backdropFilter:'blur(20px)',
-    position:'relative', zIndex:1,
-  },
-  card: {
-    background:'#13141C', border:'1px solid #2D2D3F',
-    borderRadius:'24px', padding:'40px',
-    width:'100%', maxWidth:'520px', boxShadow:'0 8px 40px rgba(0,0,0,0.5)',
-  },
-  cardTitle: { fontSize:'24px', fontWeight:800, color:'#F9FAFB', margin:'0 0 6px', letterSpacing:'-0.3px' },
-  cardSub: { fontSize:'14px', color:'#6B7280', margin:0 },
-  errorBox: {
-    background:'rgba(239,68,68,0.1)', border:'1px solid rgba(239,68,68,0.25)',
-    color:'#F87171', borderRadius:'10px', padding:'12px 14px',
-    fontSize:'13px', marginBottom:'16px', display:'flex', alignItems:'center', gap:'8px'
-  },
-  stepLabel: { fontSize:'13px', color:'#9CA3AF', marginBottom:'16px', fontWeight:500 },
-  label: { display:'block', fontSize:'11px', fontWeight:700, color:'#6B7280', textTransform:'uppercase', letterSpacing:'0.5px', marginBottom:'6px' },
-  inputIcon: { position:'absolute', left:'13px', top:'50%', transform:'translateY(-50%)', display:'flex', alignItems:'center', pointerEvents:'none', zIndex:1 },
-  input: {
-    width:'100%', padding:'12px 14px',
-    background:'#0D0E15', border:'1.5px solid #2D2D3F',
-    borderRadius:'10px', color:'#F9FAFB', fontSize:'14px',
-    fontFamily:'Inter, sans-serif', outline:'none',
-    transition:'all 0.2s', boxSizing:'border-box',
-  },
-  eyeBtn: { position:'absolute', right:'12px', top:'50%', transform:'translateY(-50%)', background:'none', border:'none', cursor:'pointer', display:'flex', alignItems:'center', padding:0 },
-  submitBtn: {
-    width:'100%', padding:'14px',
-    background:'linear-gradient(135deg,#7C3AED,#6366F1)',
-    color:'#F9FAFB', border:'none', borderRadius:'10px',
-    fontSize:'15px', fontWeight:700, fontFamily:'Inter, sans-serif',
-    display:'flex', alignItems:'center', justifyContent:'center', gap:'8px',
-    boxShadow:'0 4px 16px rgba(124,58,237,0.4)',
-  },
-  spinner: {
-    display:'inline-block', width:'16px', height:'16px',
-    border:'2px solid rgba(255,255,255,0.2)', borderTopColor:'#fff',
-    borderRadius:'50%', animation:'spin 0.7s linear infinite',
-  },
-};

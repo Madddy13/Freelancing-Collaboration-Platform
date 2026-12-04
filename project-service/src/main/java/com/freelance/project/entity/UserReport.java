@@ -13,14 +13,14 @@ public class UserReport {
 
     private Long senderId;
     private String senderEmail;
-    private String senderRole; // ROLE_CLIENT or ROLE_FREELANCER
+    private String senderRole;
 
     private String subject;
 
     @Column(columnDefinition = "TEXT")
     private String description;
 
-    private String status; // PENDING or RESOLVED
+    private String status;
 
     private LocalDateTime createdAt;
 
@@ -39,7 +39,6 @@ public class UserReport {
         this.createdAt = LocalDateTime.now();
     }
 
-    // Getters and Setters
     public Long getId() {
         return id;
     }

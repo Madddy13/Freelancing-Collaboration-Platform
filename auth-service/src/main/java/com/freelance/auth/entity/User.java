@@ -11,7 +11,6 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // Legacy field fallback to satisfy MySQL NOT NULL constraint
     private String name;
 
     private String firstName;
@@ -27,7 +26,6 @@ public class User {
     @Column(nullable = false)
     private Role role;
 
-    // Profile fields
     @Column(columnDefinition = "LONGTEXT")
     private String avatarUrl;
 
@@ -48,17 +46,15 @@ public class User {
     @Column(columnDefinition = "TEXT")
     private String website;
 
-    // Verification & Password Reset Security Fields
     private boolean emailVerified = true;
     private String verificationToken;
     private String resetPasswordToken;
     private LocalDateTime tokenExpiry;
 
-    // OAuth2 SSO Fields
     private String provider = "LOCAL";
     private String providerId;
 
-    private String status = "ACTIVE"; // ACTIVE, SUSPENDED
+    private String status = "ACTIVE";
 
     private LocalDateTime createdAt = LocalDateTime.now();
 

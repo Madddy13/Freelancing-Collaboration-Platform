@@ -17,7 +17,6 @@ public class AdminController {
         this.userRepository = userRepository;
     }
 
-    // Get all users (excluding admin)
     @GetMapping("/users")
     public ResponseEntity<List<User>> getAllUsers() {
         List<User> users = userRepository.findAll().stream()
@@ -26,7 +25,6 @@ public class AdminController {
         return ResponseEntity.ok(users);
     }
 
-    // Update user status
     @PutMapping("/users/{userId}/status")
     public ResponseEntity<?> updateUserStatus(@PathVariable Long userId, @RequestParam String status) {
         return userRepository.findById(userId).map(user -> {
@@ -36,7 +34,6 @@ public class AdminController {
         }).orElse(ResponseEntity.notFound().build());
     }
 
-    // Delete user
     @DeleteMapping("/users/{userId}")
     public ResponseEntity<?> deleteUser(@PathVariable Long userId) {
         return userRepository.findById(userId).map(user -> {

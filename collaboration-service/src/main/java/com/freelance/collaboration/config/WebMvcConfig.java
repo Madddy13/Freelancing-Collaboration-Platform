@@ -9,7 +9,6 @@ public class WebMvcConfig implements WebMvcConfigurer {
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        // Serve all static chat upload directories
         registry.addResourceHandler("/uploads/**")
                 .addResourceLocations("file:uploads/");
     }

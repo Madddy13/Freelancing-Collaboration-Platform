@@ -30,25 +30,18 @@ export default function ProjectHistoryPage() {
   });
 
   return (
-    <div style={{ fontFamily: 'Inter, sans-serif', width: '100%' }}>
-      <style>{`
-        @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-        @keyframes shimmer{0%{background-position:-600px 0}100%{background-position:600px 0}}
-        .hist-card{animation:fadeUp 0.35s ease both;transition:all 0.2s ease !important;}
-        .hist-card:hover{transform:translateY(-2px) !important;border-color:rgba(124,58,237,0.4) !important;}
-        .tab-btn{padding:8px 16px;border-radius:8px;border:1.5px solid;font-size:13px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif;transition:all 0.15s;}
-        .skeleton{background:linear-gradient(90deg,#13141C 25%,#1A1B26 50%,#13141C 75%);background-size:600px 100%;animation:shimmer 1.4s infinite;border-radius:16px;}
-      `}</style>
-
-      {/* Header */}
-      <div style={{ marginBottom: '24px' }}>
-        <h1 style={s.pageTitle}>Project History</h1>
-        <p style={s.pageSub}>Complete archive of all active, completed, and closed projects posted by you</p>
+    <div className="font-sans w-full">
+      <div className="mb-6">
+        <h1 className="text-[26px] font-extrabold text-[#F9FAFB] m-0 mb-1 tracking-[-0.3px]">
+          Project History
+        </h1>
+        <p className="text-[14px] text-[#6B7280] m-0">
+          Complete archive of all active, completed, and closed projects posted by you
+        </p>
       </div>
 
-      {/* Toolbar & Tabs */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', marginBottom: '24px' }}>
-        <div style={{ display: 'flex', gap: '8px' }}>
+      <div className="flex justify-between items-center flex-wrap gap-4 mb-6">
+        <div className="flex gap-2">
           {[
             ['ALL', '📋 All Projects (' + projects.length + ')'],
             ['ACTIVE', '⚡ Active (' + projects.filter(p => p.status === 'OPEN' || p.status === 'IN_PROGRESS').length + ')'],
@@ -56,60 +49,69 @@ export default function ProjectHistoryPage() {
           ].map(([val, label]) => (
             <button
               key={val}
-              className="tab-btn"
               onClick={() => setTab(val)}
-              style={{
-                background: tab === val ? 'rgba(124,58,237,0.15)' : '#13141C',
-                color: tab === val ? '#A855F7' : '#6B7280',
-                borderColor: tab === val ? '#7C3AED' : '#2D2D3F',
-              }}
+              className={`py-2 px-4 rounded-[8px] border-[1.5px] text-[13px] font-semibold cursor-pointer font-sans transition-all duration-150 ${
+                tab === val
+                  ? 'bg-[rgba(124,58,237,0.15)] text-[#A855F7] border-[#7C3AED]'
+                  : 'bg-[#13141C] text-[#6B7280] border-[#2D2D3F]'
+              }`}
             >
               {label}
             </button>
           ))}
         </div>
 
-        <div style={s.searchWrap}>
-          <span style={{ color: '#6B7280' }}>🔍</span>
+        <div className="flex items-center gap-2 bg-[#13141C] border-[1.5px] border-[#2D2D3F] rounded-[10px] py-2 px-3.5 w-[260px]">
+          <span className="text-[#6B7280]">🔍</span>
           <input
             placeholder="Filter project history..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            style={s.searchInput}
+            className="border-0 outline-none focus:outline-none focus:ring-0 p-0 text-[13px] font-sans text-[#F9FAFB] w-full bg-transparent"
           />
         </div>
       </div>
 
-      {/* List */}
       {loading ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          {[1, 2, 3].map(i => <div key={i} className="skeleton" style={{ height: '100px' }} />)}
+        <div className="flex flex-col gap-3">
+          {[1, 2, 3].map(i => (
+            <div
+              key={i}
+              className="h-[100px] bg-[linear-gradient(90deg,#13141C_25%,#1A1B26_50%,#13141C_75%)] bg-[length:600px_100%] animate-shimmer-fast rounded-[16px]"
+            />
+          ))}
         </div>
       ) : filtered.length === 0 ? (
-        <Card padding="60px" style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: '48px', marginBottom: '12px' }}>📜</div>
-          <h3 style={{ color: '#F9FAFB', margin: '0 0 8px' }}>No projects in history</h3>
-          <p style={{ color: '#6B7280', margin: 0 }}>No projects match the selected tab filter.</p>
+        <Card padding="60px" className="text-center">
+          <div className="text-[48px] mb-3">📜</div>
+          <h3 className="text-[#F9FAFB] m-0 mb-2">No projects in history</h3>
+          <p className="text-[#6B7280] m-0">No projects match the selected tab filter.</p>
         </Card>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        <div className="flex flex-col gap-3">
           {filtered.map(p => (
-            <div key={p.id} className="hist-card" style={s.rowCard}>
+            <div
+              key={p.id}
+              className="animate-fade-up-sm bg-[#13141C] border border-[#2D2D3F] rounded-[14px] py-[18px] px-6 flex justify-between items-center flex-wrap gap-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[rgba(124,58,237,0.4)]"
+            >
               <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '4px' }}>
-                  <h3 style={s.rowTitle}>{p.title}</h3>
+                <div className="flex items-center gap-2.5 mb-1">
+                  <h3 className="text-[16px] font-bold text-[#F9FAFB] m-0">{p.title}</h3>
                   <Badge color={p.status === 'COMPLETED' ? 'green' : p.status === 'OPEN' ? 'blue' : 'gray'}>
                     {p.status}
                   </Badge>
                 </div>
-                <p style={s.rowMeta}>
+                <p className="text-[13px] text-[#6B7280] mt-1 mb-0">
                   {p.category || 'General'} · Posted: {p.createdAt ? new Date(p.createdAt).toLocaleDateString() : 'Recent'} · Type: {p.projectType}
                 </p>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                <span style={{ fontSize: '18px', fontWeight: 800, color: '#34D399' }}>₹{p.budget}</span>
-                <Link to={`/manage-applicants/${p.id}`} style={s.viewBtn}>
+              <div className="flex items-center gap-4">
+                <span className="text-[18px] font-extrabold text-[#34D399]">₹{p.budget}</span>
+                <Link
+                  to={`/manage-applicants/${p.id}`}
+                  className="py-2 px-4 bg-[rgba(124,58,237,0.1)] text-[#A855F7] border border-[rgba(124,58,237,0.3)] rounded-[8px] text-[13px] font-semibold no-underline"
+                >
                   View Details →
                 </Link>
               </div>
@@ -120,14 +122,3 @@ export default function ProjectHistoryPage() {
     </div>
   );
 }
-
-const s = {
-  pageTitle: { fontSize: '26px', fontWeight: 800, color: '#F9FAFB', margin: '0 0 4px', letterSpacing: '-0.3px' },
-  pageSub: { fontSize: '14px', color: '#6B7280', margin: 0 },
-  searchWrap: { display: 'flex', alignItems: 'center', gap: '8px', background: '#13141C', border: '1.5px solid #2D2D3F', borderRadius: '10px', padding: '8px 14px', width: '260px' },
-  searchInput: { border: 'none', outline: 'none', fontSize: '13px', fontFamily: 'Inter, sans-serif', color: '#F9FAFB', width: '100%', background: 'transparent' },
-  rowCard: { background: '#13141C', border: '1px solid #2D2D3F', borderRadius: '14px', padding: '18px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' },
-  rowTitle: { fontSize: '16px', fontWeight: 700, color: '#F9FAFB', margin: 0 },
-  rowMeta: { fontSize: '13px', color: '#6B7280', margin: '4px 0 0' },
-  viewBtn: { padding: '8px 16px', background: 'rgba(124,58,237,0.1)', color: '#A855F7', border: '1px solid rgba(124,58,237,0.3)', borderRadius: '8px', fontSize: '13px', fontWeight: 600, textDecoration: 'none' },
-};

@@ -6,7 +6,7 @@ import Badge from '../components/common/Badge';
 
 export default function ProjectListPage() {
   const [projects, setProjects]       = useState([]);
-  const [appliedMap, setAppliedMap]   = useState({}); // Maps projectId -> Application status
+  const [appliedMap, setAppliedMap]   = useState({});
   const [loading, setLoading]         = useState(true);
   const [filter, setFilter]           = useState('ALL');
   const [search, setSearch]           = useState('');
@@ -45,7 +45,6 @@ export default function ProjectListPage() {
         bidAmount: parseFloat(bidAmount),
       });
 
-      // Update appliedMap state locally for immediate UI response
       setAppliedMap(prev => ({ ...prev, [selectedProject.id]: 'PENDING' }));
       setSelectedProject(null);
       setCoverLetter(''); setBidAmount(''); setSelectedRoleId('');
@@ -71,120 +70,126 @@ export default function ProjectListPage() {
     return matchFilter && matchSearch;
   });
 
-  return (
-    <div style={{ fontFamily:'Inter, sans-serif', width: '100%' }}>
-      <style>{`
-        @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-        @keyframes shimmer{0%{background-position:-600px 0}100%{background-position:600px 0}}
-        @keyframes slideDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
-        .proj-card{animation:fadeUp 0.35s ease both;transition:all 0.2s ease !important;}
-        .proj-card:hover{transform:translateY(-3px) !important;border-color:rgba(124,58,237,0.4) !important;box-shadow:0 12px 32px rgba(0,0,0,0.4) !important;}
-        .filter-btn{transition:all 0.15s ease !important;}
-        .filter-btn:hover{border-color:#7C3AED !important;color:#A855F7 !important;}
-        .apply-btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 20px rgba(124,58,237,0.5) !important;}
-        .apply-btn{transition:all 0.2s ease !important;}
-        .skeleton{background:linear-gradient(90deg,#13141C 25%,#1A1B26 50%,#13141C 75%);background-size:600px 100%;animation:shimmer 1.4s infinite;border-radius:16px;}
-        .toast-n{animation:slideDown 0.3s ease both;}
-        .search-inp:focus{border-color:#7C3AED !important;box-shadow:0 0 0 3px rgba(124,58,237,0.15) !important;}
-        .modal-inp:focus{border-color:#7C3AED !important;box-shadow:0 0 0 3px rgba(124,58,237,0.15) !important;}
-      `}</style>
+  const modalInputClass =
+    'py-[11px] px-3.5 bg-[#0D0E15] border-[1.5px] border-[#2D2D3F] rounded-[10px] text-[14px] font-sans outline-none focus:outline-none focus:ring-0 focus:border-[#7C3AED] focus:shadow-[0_0_0_3px_rgba(124,58,237,0.15)] text-[#F9FAFB] transition-all duration-200 box-border w-full';
 
-      {/* Toast */}
+  return (
+    <div className="font-sans w-full">
       {toast && (
-        <div className="toast-n" style={s.toast}>{toast}</div>
+        <div className="animate-slide-down fixed top-20 right-6 z-[9999] bg-[#1A1B26] border border-[#2D2D3F] text-[#F9FAFB] py-3.5 px-[22px] rounded-[12px] text-[14px] font-semibold shadow-[0_8px_32px_rgba(0,0,0,0.5)]">
+          {toast}
+        </div>
       )}
 
-      {/* Header */}
-      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-end', flexWrap:'wrap', gap:'16px', marginBottom:'24px' }} className="page-fade">
+      <div className="flex justify-between items-end flex-wrap gap-4 mb-6 page-fade">
         <div>
-          <h1 style={s.pageTitle}>Explore Projects</h1>
-          <p style={s.pageSub}>{projects.length} projects available · Find your next opportunity</p>
+          <h1 className="text-[26px] font-extrabold text-[#F9FAFB] m-0 mb-1 tracking-[-0.3px]">
+            Explore Projects
+          </h1>
+          <p className="text-[14px] text-[#6B7280] m-0">
+            {projects.length} projects available · Find your next opportunity
+          </p>
         </div>
         {isClient && (
-          <Link to="/create-project" style={s.postBtn}>✚ Post a Project</Link>
+          <Link
+            to="/create-project"
+            className="py-[11px] px-[22px] bg-[linear-gradient(135deg,#7C3AED,#6366F1)] text-[#F9FAFB] rounded-[10px] text-[14px] font-bold no-underline whitespace-nowrap inline-block shadow-[0_4px_16px_rgba(124,58,237,0.4)]"
+          >
+            ✚ Post a Project
+          </Link>
         )}
       </div>
 
-      {/* Search + Filters */}
-      <div style={s.toolbar} className="page-fade-2">
-        <div style={s.searchWrap}>
-          <span style={{ color:'#6B7280', fontSize:'15px' }}>🔍</span>
+      <div className="flex gap-3 items-center mb-6 flex-wrap page-fade-2">
+        <div className="flex items-center gap-2 bg-[#13141C] border-[1.5px] border-[#2D2D3F] focus-within:border-[#7C3AED] focus-within:shadow-[0_0_0_3px_rgba(124,58,237,0.15)] rounded-[10px] py-[9px] px-3.5 flex-1 min-w-[220px] transition-colors duration-200">
+          <span className="text-[#6B7280] text-[15px]">🔍</span>
           <input
-            className="search-inp"
             placeholder="Search by title, category, skills..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            style={s.searchInput}
+            className="border-0 outline-none focus:outline-none focus:ring-0 p-0 text-[14px] font-sans text-[#F9FAFB] w-full bg-transparent"
           />
         </div>
-        <div style={s.filters}>
+        <div className="flex gap-1.5 flex-wrap">
           {[['ALL','⊞ All'],['TEAM','👥 Team'],['INDIVIDUAL','👤 Solo'],['OPEN','🟢 Open']].map(([val,label]) => (
             <button
               key={val}
-              className="filter-btn"
               onClick={() => setFilter(val)}
-              style={{
-                ...s.filterBtn,
-                background: filter === val ? 'rgba(124,58,237,0.15)' : '#13141C',
-                color:      filter === val ? '#A855F7' : '#6B7280',
-                borderColor: filter === val ? '#7C3AED' : '#2D2D3F',
-              }}
-            >{label}</button>
+              className={`py-[9px] px-4 rounded-[8px] border-[1.5px] text-[13px] font-semibold cursor-pointer font-sans whitespace-nowrap transition-all duration-150 hover:border-[#7C3AED] hover:text-[#A855F7] ${
+                filter === val
+                  ? 'bg-[rgba(124,58,237,0.15)] text-[#A855F7] border-[#7C3AED]'
+                  : 'bg-[#13141C] text-[#6B7280] border-[#2D2D3F]'
+              }`}
+            >
+              {label}
+            </button>
           ))}
         </div>
       </div>
 
-      {/* Grid */}
       {loading ? (
-        <div style={s.grid}>
-          {[1,2,3,4,5,6].map(i => <div key={i} className="skeleton" style={{ height:'280px' }} />)}
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-5">
+          {[1,2,3,4,5,6].map(i => (
+            <div
+              key={i}
+              className="h-[280px] bg-[linear-gradient(90deg,#13141C_25%,#1A1B26_50%,#13141C_75%)] bg-[length:600px_100%] animate-shimmer-fast rounded-[16px]"
+            />
+          ))}
         </div>
       ) : filtered.length === 0 ? (
-        <Card padding="80px" style={{ textAlign:'center' }}>
-          <div style={{ fontSize:'52px', marginBottom:'16px' }}>🔍</div>
-          <h3 style={{ color:'#F9FAFB', margin:'0 0 8px' }}>No projects found</h3>
-          <p style={{ color:'#6B7280', margin:0 }}>Try adjusting your filters or search term.</p>
+        <Card padding="80px" className="text-center">
+          <div className="text-[52px] mb-4">🔍</div>
+          <h3 className="text-[#F9FAFB] m-0 mb-2">No projects found</h3>
+          <p className="text-[#6B7280] m-0">Try adjusting your filters or search term.</p>
         </Card>
       ) : (
-        <div style={s.grid} className="page-fade-3">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-5 page-fade-3">
           {filtered.map((p, i) => {
             const vacancy = p.roleRequirements?.reduce((sum, r) => sum + (r.totalSlots - r.filledSlots), 0) || 0;
             const appliedStatus = appliedMap[p.id];
 
             return (
-              <div key={p.id} className="proj-card" style={{ ...s.card, animationDelay:`${i*0.05}s` }}>
-                {/* Top row */}
-                <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center' }}>
+              <div
+                key={p.id}
+                className="animate-fade-up-sm bg-[#13141C] rounded-[16px] p-[22px] border border-[#2D2D3F] flex flex-col gap-2.5 shadow-[0_1px_3px_rgba(0,0,0,0.3)] transition-all duration-200 hover:-translate-y-[3px] hover:border-[rgba(124,58,237,0.4)] hover:shadow-[0_12px_32px_rgba(0,0,0,0.4)]"
+                style={{ animationDelay: `${i * 0.05}s` }}
+              >
+                <div className="flex justify-between items-center">
                   <Badge color={p.projectType === 'TEAM' ? 'purple' : 'blue'}>
                     {p.projectType === 'TEAM' ? '👥 Team' : '👤 Individual'}
                   </Badge>
-                  <span style={{ fontSize:'18px', fontWeight:800, color:'#34D399' }}>₹{p.budget}</span>
+                  <span className="text-[18px] font-extrabold text-[#34D399]">₹{p.budget}</span>
                 </div>
 
-                {/* Title & meta */}
-                <h3 style={s.cardTitle}>{p.title}</h3>
-                <div style={s.cardMeta}>
+                <h3 className="text-[16px] font-bold text-[#F9FAFB] m-0 leading-[1.3]">{p.title}</h3>
+                <div className="flex gap-3.5 text-[12px] text-[#6B7280] flex-wrap">
                   {p.category && <span>📁 {p.category}</span>}
                   {p.deadline && <span>📅 {p.deadline}</span>}
                 </div>
 
-                {/* Skills */}
                 {p.requiredSkills && (
-                  <div style={s.skillsWrap}>
+                  <div className="flex flex-wrap gap-1.5">
                     {p.requiredSkills.split(',').slice(0,4).map(sk => (
-                      <span key={sk} style={s.skillChip}>{sk.trim()}</span>
+                      <span
+                        key={sk}
+                        className="bg-[rgba(107,114,128,0.15)] text-[#9CA3AF] text-[11px] font-semibold py-[3px] px-2.5 rounded-[20px] border border-[#2D2D3F]"
+                      >
+                        {sk.trim()}
+                      </span>
                     ))}
                   </div>
                 )}
 
-                {/* Description */}
-                <p style={s.cardDesc}>{p.description}</p>
+                <p className="text-[13px] text-[#6B7280] leading-[1.6] m-0 line-clamp-3">
+                  {p.description}
+                </p>
 
-                {/* Dynamic Role Vacancies (TEAM) */}
                 {p.projectType === 'TEAM' && p.roleRequirements?.length > 0 && (
-                  <div style={s.rolesBox}>
-                    <p style={s.rolesLabel}>Live Vacancies · {vacancy} spot{vacancy !== 1 ? 's' : ''} open</p>
-                    <div style={{ display:'flex', flexWrap:'wrap', gap:'6px' }}>
+                  <div className="bg-[#0D0E15] rounded-[10px] p-3 border border-[#2D2D3F]">
+                    <p className="text-[11px] font-bold text-[#6B7280] m-0 mb-2 uppercase tracking-[0.5px]">
+                      Live Vacancies · {vacancy} spot{vacancy !== 1 ? 's' : ''} open
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
                       {p.roleRequirements.map(r => {
                         const open = r.totalSlots - r.filledSlots;
                         return (
@@ -197,29 +202,28 @@ export default function ProjectListPage() {
                   </div>
                 )}
 
-                {/* Footer */}
-                <div style={s.cardFooter}>
+                <div className="flex justify-between items-center pt-2.5 border-t border-[#2D2D3F] mt-auto">
                   <Badge color={p.status === 'OPEN' ? 'green' : 'gray'}>{p.status}</Badge>
 
                   {isFreelancer && (
                     <button
-                      className="apply-btn"
                       disabled={!!appliedStatus}
                       onClick={() => { setSelectedProject(p); setBidAmount(p.budget || ''); }}
-                      style={{
-                        ...s.applyBtn,
-                        background: appliedStatus ? '#1A1B26' : 'linear-gradient(135deg,#7C3AED,#6366F1)',
-                        color: appliedStatus ? '#34D399' : '#F9FAFB',
-                        border: appliedStatus ? '1px solid rgba(16,185,129,0.3)' : 'none',
-                        cursor: appliedStatus ? 'default' : 'pointer',
-                      }}
+                      className={`py-2 px-[18px] rounded-[8px] text-[13px] font-bold font-sans transition-all duration-200 hover:enabled:-translate-y-px hover:enabled:shadow-[0_6px_20px_rgba(124,58,237,0.5)] ${
+                        appliedStatus
+                          ? 'bg-[#1A1B26] text-[#34D399] border border-[rgba(16,185,129,0.3)] cursor-default shadow-none'
+                          : 'bg-[linear-gradient(135deg,#7C3AED,#6366F1)] text-[#F9FAFB] border-0 cursor-pointer shadow-[0_2px_10px_rgba(124,58,237,0.3)]'
+                      }`}
                     >
                       {appliedStatus ? `Applied (${appliedStatus})` : 'Apply Now →'}
                     </button>
                   )}
 
                   {isClient && (
-                    <Link to={`/manage-applicants/${p.id}`} style={s.manageBtn}>
+                    <Link
+                      to={`/manage-applicants/${p.id}`}
+                      className="py-2 px-[18px] bg-[rgba(124,58,237,0.08)] text-[#9CA3AF] border border-[#2D2D3F] rounded-[8px] text-[13px] font-semibold no-underline transition-all duration-200"
+                    >
                       View Applicants
                     </Link>
                   )}
@@ -230,30 +234,43 @@ export default function ProjectListPage() {
         </div>
       )}
 
-      {/* Apply Modal */}
       {selectedProject && (
-        <div style={s.overlay} onClick={() => setSelectedProject(null)}>
-          <div style={s.modal} onClick={e => e.stopPropagation()}>
-            {/* Modal header */}
-            <div style={s.modalHeader}>
+        <div
+          className="fixed inset-0 bg-black/75 backdrop-blur-[6px] z-[1000] flex items-center justify-center p-5"
+          onClick={() => setSelectedProject(null)}
+        >
+          <div
+            className="bg-[#13141C] border border-[#2D2D3F] rounded-[20px] w-full max-w-[520px] shadow-[0_20px_60px_rgba(0,0,0,0.6)] overflow-hidden"
+            onClick={e => e.stopPropagation()}
+          >
+            <div className="bg-[linear-gradient(135deg,#7C3AED22,#6366F118)] border-b border-[#2D2D3F] py-6 px-7 flex justify-between items-start">
               <div>
-                <h3 style={s.modalTitle}>Apply: {selectedProject.title}</h3>
-                <p style={s.modalSub}>{selectedProject.category} · ₹{selectedProject.budget}</p>
+                <h3 className="text-[18px] font-bold text-[#F9FAFB] m-0 mb-1">
+                  Apply: {selectedProject.title}
+                </h3>
+                <p className="text-[13px] text-[#6B7280] m-0">
+                  {selectedProject.category} · ₹{selectedProject.budget}
+                </p>
               </div>
-              <button onClick={() => setSelectedProject(null)} style={s.closeBtn}>✕</button>
+              <button
+                onClick={() => setSelectedProject(null)}
+                className="bg-white/[0.08] border border-[#2D2D3F] rounded-[8px] w-8 h-8 text-[#9CA3AF] text-[16px] cursor-pointer flex items-center justify-center shrink-0 font-sans"
+              >
+                ✕
+              </button>
             </div>
 
-            {/* Modal body */}
-            <form onSubmit={handleApply} style={s.modalBody}>
+            <form onSubmit={handleApply} className="py-6 px-7 flex flex-col gap-4">
               {selectedProject.projectType === 'TEAM' && selectedProject.roleRequirements?.length > 0 && (
-                <div style={s.formGroup}>
-                  <label style={s.formLabel}>Select Role *</label>
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[12px] font-bold text-[#6B7280] uppercase tracking-[0.5px]">
+                    Select Role *
+                  </label>
                   <select
                     value={selectedRoleId}
                     onChange={e => setSelectedRoleId(e.target.value)}
                     required
-                    className="modal-inp"
-                    style={s.select}
+                    className={`${modalInputClass} cursor-pointer`}
                   >
                     <option value="">-- Choose a role --</option>
                     {selectedProject.roleRequirements
@@ -267,35 +284,47 @@ export default function ProjectListPage() {
                 </div>
               )}
 
-              <div style={s.formGroup}>
-                <label style={s.formLabel}>Your Bid Amount (₹) *</label>
+              <div className="flex flex-col gap-1.5">
+                <label className="text-[12px] font-bold text-[#6B7280] uppercase tracking-[0.5px]">
+                  Your Bid Amount (₹) *
+                </label>
                 <input
                   type="number"
                   value={bidAmount}
                   onChange={e => setBidAmount(e.target.value)}
                   required min="1"
-                  className="modal-inp"
-                  style={s.formInput}
+                  className={modalInputClass}
                   placeholder="Enter your bid"
                 />
               </div>
 
-              <div style={s.formGroup}>
-                <label style={s.formLabel}>Cover Letter *</label>
+              <div className="flex flex-col gap-1.5">
+                <label className="text-[12px] font-bold text-[#6B7280] uppercase tracking-[0.5px]">
+                  Cover Letter *
+                </label>
                 <textarea
                   rows={5}
                   value={coverLetter}
                   onChange={e => setCoverLetter(e.target.value)}
                   required
-                  className="modal-inp"
                   placeholder="Explain why you're the best fit..."
-                  style={{ ...s.formInput, resize:'vertical' }}
+                  className={`${modalInputClass} resize-y`}
                 />
               </div>
 
-              <div style={{ display:'flex', gap:'10px', justifyContent:'flex-end' }}>
-                <button type="button" onClick={() => setSelectedProject(null)} style={s.cancelBtn}>Cancel</button>
-                <button type="submit" disabled={submitting} style={s.submitBtn}>
+              <div className="flex gap-2.5 justify-end">
+                <button
+                  type="button"
+                  onClick={() => setSelectedProject(null)}
+                  className="py-2.5 px-5 bg-[#1A1B26] text-[#6B7280] border border-[#2D2D3F] rounded-[10px] text-[14px] font-semibold cursor-pointer font-sans"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="py-2.5 px-6 bg-[linear-gradient(135deg,#7C3AED,#6366F1)] text-[#F9FAFB] border-0 rounded-[10px] text-[14px] font-bold cursor-pointer font-sans shadow-[0_4px_14px_rgba(124,58,237,0.4)]"
+                >
                   {submitting ? '⏳ Submitting...' : '🚀 Submit Proposal'}
                 </button>
               </div>
@@ -306,40 +335,3 @@ export default function ProjectListPage() {
     </div>
   );
 }
-
-const s = {
-  pageTitle: { fontSize:'26px', fontWeight:800, color:'#F9FAFB', margin:'0 0 4px', letterSpacing:'-0.3px' },
-  pageSub: { fontSize:'14px', color:'#6B7280', margin:0 },
-  postBtn: { padding:'11px 22px', background:'linear-gradient(135deg,#7C3AED,#6366F1)', color:'#F9FAFB', borderRadius:'10px', fontSize:'14px', fontWeight:700, textDecoration:'none', whiteSpace:'nowrap', display:'inline-block', boxShadow:'0 4px 16px rgba(124,58,237,0.4)' },
-  toolbar: { display:'flex', gap:'12px', alignItems:'center', marginBottom:'24px', flexWrap:'wrap' },
-  searchWrap: { display:'flex', alignItems:'center', gap:'8px', background:'#13141C', border:'1.5px solid #2D2D3F', borderRadius:'10px', padding:'9px 14px', flex:1, minWidth:'220px', transition:'border-color 0.2s' },
-  searchInput: { border:'none', outline:'none', fontSize:'14px', fontFamily:'Inter, sans-serif', color:'#F9FAFB', width:'100%', background:'transparent' },
-  filters: { display:'flex', gap:'6px', flexWrap:'wrap' },
-  filterBtn: { padding:'9px 16px', borderRadius:'8px', border:'1.5px solid', fontSize:'13px', fontWeight:600, cursor:'pointer', fontFamily:'Inter, sans-serif', whiteSpace:'nowrap', transition:'all 0.15s' },
-  grid: { display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(320px,1fr))', gap:'20px' },
-  card: { background:'#13141C', borderRadius:'16px', padding:'22px', border:'1px solid #2D2D3F', display:'flex', flexDirection:'column', gap:'10px', boxShadow:'0 1px 3px rgba(0,0,0,0.3)' },
-  cardTitle: { fontSize:'16px', fontWeight:700, color:'#F9FAFB', margin:0, lineHeight:1.3 },
-  cardMeta: { display:'flex', gap:'14px', fontSize:'12px', color:'#6B7280', flexWrap:'wrap' },
-  skillsWrap: { display:'flex', flexWrap:'wrap', gap:'6px' },
-  skillChip: { background:'rgba(107,114,128,0.15)', color:'#9CA3AF', fontSize:'11px', fontWeight:600, padding:'3px 10px', borderRadius:'20px', border:'1px solid #2D2D3F' },
-  cardDesc: { fontSize:'13px', color:'#6B7280', lineHeight:1.6, margin:0, display:'-webkit-box', WebkitLineClamp:3, WebkitBoxOrient:'vertical', overflow:'hidden' },
-  rolesBox: { background:'#0D0E15', borderRadius:'10px', padding:'12px', border:'1px solid #2D2D3F' },
-  rolesLabel: { fontSize:'11px', fontWeight:700, color:'#6B7280', margin:'0 0 8px', textTransform:'uppercase', letterSpacing:'0.5px' },
-  cardFooter: { display:'flex', justifyContent:'space-between', alignItems:'center', paddingTop:'10px', borderTop:'1px solid #2D2D3F', marginTop:'auto' },
-  applyBtn: { padding:'8px 18px', background:'linear-gradient(135deg,#7C3AED,#6366F1)', color:'#F9FAFB', border:'none', borderRadius:'8px', fontSize:'13px', fontWeight:700, cursor:'pointer', fontFamily:'Inter, sans-serif', boxShadow:'0 2px 10px rgba(124,58,237,0.3)' },
-  manageBtn: { padding:'8px 18px', background:'rgba(124,58,237,0.08)', color:'#9CA3AF', border:'1px solid #2D2D3F', borderRadius:'8px', fontSize:'13px', fontWeight:600, textDecoration:'none', transition:'all 0.2s' },
-  toast: { position:'fixed', top:'80px', right:'24px', zIndex:9999, background:'#1A1B26', border:'1px solid #2D2D3F', color:'#F9FAFB', padding:'14px 22px', borderRadius:'12px', fontSize:'14px', fontWeight:600, boxShadow:'0 8px 32px rgba(0,0,0,0.5)' },
-  overlay: { position:'fixed', inset:0, background:'rgba(0,0,0,0.75)', backdropFilter:'blur(6px)', zIndex:1000, display:'flex', alignItems:'center', justifyContent:'center', padding:'20px' },
-  modal: { background:'#13141C', border:'1px solid #2D2D3F', borderRadius:'20px', width:'100%', maxWidth:'520px', boxShadow:'0 20px 60px rgba(0,0,0,0.6)', overflow:'hidden' },
-  modalHeader: { background:'linear-gradient(135deg,#7C3AED22,#6366F118)', borderBottom:'1px solid #2D2D3F', padding:'24px 28px', display:'flex', justifyContent:'space-between', alignItems:'flex-start' },
-  modalTitle: { fontSize:'18px', fontWeight:700, color:'#F9FAFB', margin:'0 0 4px' },
-  modalSub: { fontSize:'13px', color:'#6B7280', margin:0 },
-  closeBtn: { background:'rgba(255,255,255,0.08)', border:'1px solid #2D2D3F', borderRadius:'8px', width:'32px', height:'32px', color:'#9CA3AF', fontSize:'16px', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0, fontFamily:'Inter, sans-serif' },
-  modalBody: { padding:'24px 28px', display:'flex', flexDirection:'column', gap:'16px' },
-  formGroup: { display:'flex', flexDirection:'column', gap:'6px' },
-  formLabel: { fontSize:'12px', fontWeight:700, color:'#6B7280', textTransform:'uppercase', letterSpacing:'0.5px' },
-  formInput: { padding:'11px 14px', background:'#0D0E15', border:'1.5px solid #2D2D3F', borderRadius:'10px', fontSize:'14px', fontFamily:'Inter, sans-serif', outline:'none', color:'#F9FAFB', transition:'all 0.2s', boxSizing:'border-box', width:'100%' },
-  select: { padding:'11px 14px', background:'#0D0E15', border:'1.5px solid #2D2D3F', borderRadius:'10px', fontSize:'14px', fontFamily:'Inter, sans-serif', outline:'none', color:'#F9FAFB', transition:'all 0.2s', width:'100%', cursor:'pointer' },
-  cancelBtn: { padding:'10px 20px', background:'#1A1B26', color:'#6B7280', border:'1px solid #2D2D3F', borderRadius:'10px', fontSize:'14px', fontWeight:600, cursor:'pointer', fontFamily:'Inter, sans-serif' },
-  submitBtn: { padding:'10px 24px', background:'linear-gradient(135deg,#7C3AED,#6366F1)', color:'#F9FAFB', border:'none', borderRadius:'10px', fontSize:'14px', fontWeight:700, cursor:'pointer', fontFamily:'Inter, sans-serif', boxShadow:'0 4px 14px rgba(124,58,237,0.4)' },
-};

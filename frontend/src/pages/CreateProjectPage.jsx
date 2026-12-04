@@ -67,7 +67,6 @@ export default function CreateProjectPage() {
         roleRequirements: projectType === 'TEAM' ? roleRequirements : [],
       });
 
-      // Redirect to My Projects page
       navigate('/my-projects');
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to create project. Please try again.');
@@ -76,53 +75,48 @@ export default function CreateProjectPage() {
     }
   };
 
-  return (
-    <div style={{ width: '100%', maxWidth: '840px', margin: '0 auto', fontFamily: 'Inter, sans-serif' }}>
-      <style>{`
-        @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
-        .create-proj-card{animation:fadeUp 0.4s ease both;}
-        .type-card{transition:all 0.2s ease !important;}
-        .type-card:hover{transform:translateY(-2px) !important;}
-        .slot-btn:hover{background:#7C3AED !important;color:#fff !important;}
-        .remove-btn:hover{color:#EF4444 !important;}
-        .role-row{animation:fadeUp 0.25s ease both;}
-      `}</style>
+  const sectionLabelClass =
+    'text-[11px] font-bold text-[#6B7280] uppercase tracking-[0.8px] m-0 mb-3.5 block';
 
-      {/* Header */}
-      <div style={{ marginBottom:'28px' }} className="page-fade">
-        <h1 style={{ fontSize:'24px', fontWeight:800, color:'#F9FAFB', margin:'0 0 4px', letterSpacing:'-0.3px' }}>Post a New Project</h1>
-        <p style={{ color:'#6B7280', fontSize:'14px', margin:0 }}>Fill out the details below to hire individual freelancers or an entire project team.</p>
+  return (
+    <div className="w-full max-w-[840px] mx-auto font-sans">
+      <div className="mb-7 page-fade">
+        <h1 className="text-[24px] font-extrabold text-[#F9FAFB] m-0 mb-1 tracking-[-0.3px]">
+          Post a New Project
+        </h1>
+        <p className="text-[#6B7280] text-[14px] m-0">
+          Fill out the details below to hire individual freelancers or an entire project team.
+        </p>
       </div>
 
       {error && (
-        <div style={s.errorBox}>⚠️ {error}</div>
+        <div className="bg-[rgba(239,68,68,0.1)] border border-[rgba(239,68,68,0.25)] text-[#F87171] rounded-[10px] py-3 px-4 mb-5 text-[14px]">
+          ⚠️ {error}
+        </div>
       )}
 
-      <form onSubmit={handleSubmit} className="create-proj-card">
-        {/* Step 1: Project Type */}
-        <Card padding="24px" style={{ marginBottom:'20px' }}>
-          <p style={s.sectionLabel}>Select Hiring Type</p>
-          <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'16px' }}>
+      <form onSubmit={handleSubmit} className="animate-fade-up">
+        <Card padding="24px" className="mb-5">
+          <p className={sectionLabelClass}>Select Hiring Type</p>
+          <div className="grid grid-cols-2 gap-4">
             {[
               { type:'INDIVIDUAL', icon:'👤', title:'Individual', sub:'Hire one freelancer for the job' },
               { type:'TEAM',       icon:'👥', title:'Team Project', sub:'Hire multiple roles at once' },
             ].map(opt => (
               <div
                 key={opt.type}
-                className="type-card"
                 onClick={() => setProjectType(opt.type)}
-                style={{
-                  padding:'20px 16px', borderRadius:'12px', textAlign:'center', cursor:'pointer',
-                  border:`2px solid ${projectType === opt.type ? '#7C3AED' : '#2D2D3F'}`,
-                  background: projectType === opt.type ? 'rgba(124,58,237,0.1)' : '#0D0E15',
-                  boxShadow: projectType === opt.type ? '0 0 20px rgba(124,58,237,0.15)' : 'none',
-                }}
+                className={`py-5 px-4 rounded-[12px] text-center cursor-pointer border-2 transition-all duration-200 hover:-translate-y-0.5 ${
+                  projectType === opt.type
+                    ? 'border-[#7C3AED] bg-[rgba(124,58,237,0.1)] shadow-[0_0_20px_rgba(124,58,237,0.15)]'
+                    : 'border-[#2D2D3F] bg-[#0D0E15] shadow-none'
+                }`}
               >
-                <div style={{ fontSize:'32px', marginBottom:'8px' }}>{opt.icon}</div>
-                <div style={{ fontWeight:700, fontSize:'14px', color:'#F9FAFB', marginBottom:'4px' }}>{opt.title}</div>
-                <div style={{ fontSize:'12px', color:'#6B7280' }}>{opt.sub}</div>
+                <div className="text-[32px] mb-2">{opt.icon}</div>
+                <div className="font-bold text-[14px] text-[#F9FAFB] mb-1">{opt.title}</div>
+                <div className="text-[12px] text-[#6B7280]">{opt.sub}</div>
                 {projectType === opt.type && (
-                  <div style={{ marginTop:'10px', background:'#7C3AED', color:'#fff', borderRadius:'20px', padding:'3px 12px', fontSize:'11px', fontWeight:700, display:'inline-block' }}>
+                  <div className="mt-2.5 bg-[#7C3AED] text-white rounded-[20px] py-[3px] px-3 text-[11px] font-bold inline-block">
                     Selected ✓
                   </div>
                 )}
@@ -131,27 +125,21 @@ export default function CreateProjectPage() {
           </div>
         </Card>
 
-        {/* Main Form */}
-        <Card padding="24px" style={{ marginBottom:'20px' }}>
-          <p style={s.sectionLabel}>Project Details</p>
-          <div style={{ display:'flex', flexDirection:'column', gap:'18px' }}>
+        <Card padding="24px" className="mb-5">
+          <p className={sectionLabelClass}>Project Details</p>
+          <div className="flex flex-col gap-[18px]">
             <Input label="Project Title *" value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Build a full-stack SaaS dashboard" required />
             <Input label="Description *" value={description} onChange={e => setDescription(e.target.value)} placeholder="Describe the project goals, deliverables and expectations..." required rows={4} />
-            <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'14px' }}>
+            <div className="grid grid-cols-2 gap-3.5">
               <Input label="Budget (₹) *" type="number" value={budget} onChange={e => setBudget(e.target.value)} placeholder="5000" required min="1" />
               <div>
-                <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#6B7280', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '6px' }}>
+                <label className="block text-[11px] font-bold text-[#6B7280] uppercase tracking-[0.5px] mb-1.5">
                   Category
                 </label>
                 <select
                   value={category}
                   onChange={e => setCategory(e.target.value)}
-                  style={{
-                    width: '100%', padding: '12px 14px', background: '#0D0E15',
-                    border: '1.5px solid #2D2D3F', borderRadius: '10px',
-                    color: '#F9FAFB', fontSize: '14px', fontFamily: 'Inter, sans-serif',
-                    outline: 'none', boxSizing: 'border-box',
-                  }}
+                  className="w-full py-3 px-3.5 bg-[#0D0E15] border-[1.5px] border-[#2D2D3F] rounded-[10px] text-[#F9FAFB] text-[14px] font-sans outline-none focus:outline-none focus:ring-0 focus:border-[#2D2D3F] box-border"
                 >
                   {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
                 </select>
@@ -159,68 +147,90 @@ export default function CreateProjectPage() {
             </div>
             <Input label="Required Skills" value={requiredSkills} onChange={e => setRequiredSkills(e.target.value)} placeholder="e.g. React, Spring Boot, MySQL, AWS (comma-separated)" />
 
-            {/* Dual Manual Typing + Calendar Picker for Deadline */}
             <div>
-              <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#6B7280', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '6px' }}>
+              <label className="block text-[11px] font-bold text-[#6B7280] uppercase tracking-[0.5px] mb-1.5">
                 Deadline * (Type or Pick)
               </label>
-              <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+              <div className="relative flex items-center">
                 <input
                   type="text"
                   placeholder="YYYY-MM-DD or DD-MM-YYYY (e.g. 2026-12-31)"
                   value={deadline}
                   onChange={e => setDeadline(e.target.value)}
                   required
-                  style={{
-                    width: '100%', padding: '12px 14px', background: '#0D0E15',
-                    border: '1.5px solid #2D2D3F', borderRadius: '10px',
-                    color: '#F9FAFB', fontSize: '14px', fontFamily: 'Inter, sans-serif',
-                    outline: 'none', paddingRight: '40px', boxSizing: 'border-box',
-                  }}
+                  className="w-full py-3 pl-3.5 pr-10 bg-[#0D0E15] border-[1.5px] border-[#2D2D3F] rounded-[10px] text-[#F9FAFB] text-[14px] font-sans outline-none focus:outline-none focus:ring-0 focus:border-[#2D2D3F] box-border"
                 />
                 <input
                   type="date"
-                  style={{
-                    position: 'absolute', right: '10px', opacity: 0, width: '32px', height: '32px', cursor: 'pointer'
-                  }}
+                  className="absolute right-2.5 opacity-0 w-8 h-8 cursor-pointer p-0 border-0"
                   onChange={e => setDeadline(e.target.value)}
                 />
-                <span style={{ position: 'absolute', right: '12px', pointerEvents: 'none', fontSize: '16px' }}>📅</span>
+                <span className="absolute right-3 pointer-events-none text-[16px]">📅</span>
               </div>
             </div>
           </div>
         </Card>
 
-        {/* Team Roles (TEAM only) */}
         {projectType === 'TEAM' && (
-          <Card padding="24px" style={{ marginBottom:'20px' }} glow>
-            <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'16px' }}>
+          <Card padding="24px" className="mb-5" glow>
+            <div className="flex justify-between items-center mb-4">
               <div>
-                <p style={s.sectionLabel}>Team Role Requirements</p>
-                <p style={{ fontSize:'13px', color:'#6B7280', margin:0 }}>Define the roles you need and how many seats each role has.</p>
+                <p className={sectionLabelClass}>Team Role Requirements</p>
+                <p className="text-[13px] text-[#6B7280] m-0">
+                  Define the roles you need and how many seats each role has.
+                </p>
               </div>
-              <button type="button" onClick={addRole} style={s.addRoleBtn}>✚ Add Role</button>
+              <button
+                type="button"
+                onClick={addRole}
+                className="py-2 px-4 bg-[rgba(124,58,237,0.15)] text-[#A855F7] border border-[rgba(124,58,237,0.3)] rounded-[10px] text-[13px] font-semibold cursor-pointer font-sans"
+              >
+                ✚ Add Role
+              </button>
             </div>
 
-            <div style={{ display:'flex', flexDirection:'column', gap:'10px' }}>
+            <div className="flex flex-col gap-2.5">
               {roleRequirements.map((role, i) => (
-                <div key={i} className="role-row" style={s.roleRow}>
+                <div
+                  key={i}
+                  className="animate-fade-up-fast flex items-center gap-3 bg-[#0D0E15] py-3 px-4 rounded-[10px] border border-[#2D2D3F]"
+                >
                   <input
                     type="text"
                     placeholder="Role name (e.g. Backend Developer)"
                     value={role.roleName}
                     onChange={e => updateRole(i, 'roleName', e.target.value)}
                     required
-                    style={s.roleInput}
+                    className="flex-1 py-2 px-3 bg-[#13141C] border border-[#2D2D3F] rounded-[8px] text-[#F9FAFB] text-[13px] font-sans outline-none focus:outline-none focus:ring-0 focus:border-[#2D2D3F]"
                   />
-                  <div style={{ display:'flex', alignItems:'center', gap:'8px', flexShrink:0 }}>
-                    <button type="button" onClick={() => updateRole(i,'totalSlots',Math.max(1,role.totalSlots-1))} style={s.slotBtn}>−</button>
-                    <span style={{ fontWeight:700, color:'#A855F7', minWidth:'20px', textAlign:'center', fontSize:'16px' }}>{role.totalSlots}</span>
-                    <button type="button" onClick={() => updateRole(i,'totalSlots',role.totalSlots+1)} style={s.slotBtn}>+</button>
-                    <span style={{ fontSize:'12px', color:'#6B7280' }}>seats</span>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => updateRole(i,'totalSlots',Math.max(1,role.totalSlots-1))}
+                      className="w-7 h-7 rounded-[6px] bg-[#1A1B26] border border-[#2D2D3F] text-[#F9FAFB] cursor-pointer text-[14px] font-bold font-sans transition-all duration-150 hover:bg-[#7C3AED] hover:text-white"
+                    >
+                      −
+                    </button>
+                    <span className="font-bold text-[#A855F7] min-w-[20px] text-center text-[16px]">
+                      {role.totalSlots}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => updateRole(i,'totalSlots',role.totalSlots+1)}
+                      className="w-7 h-7 rounded-[6px] bg-[#1A1B26] border border-[#2D2D3F] text-[#F9FAFB] cursor-pointer text-[14px] font-bold font-sans transition-all duration-150 hover:bg-[#7C3AED] hover:text-white"
+                    >
+                      +
+                    </button>
+                    <span className="text-[12px] text-[#6B7280]">seats</span>
                   </div>
                   {roleRequirements.length > 1 && (
-                    <button type="button" onClick={() => removeRole(i)} style={s.removeBtn}>✕</button>
+                    <button
+                      type="button"
+                      onClick={() => removeRole(i)}
+                      className="bg-transparent border-0 text-[#6B7280] cursor-pointer text-[14px] p-1 transition-all duration-150 hover:text-[#EF4444]"
+                    >
+                      ✕
+                    </button>
                   )}
                 </div>
               ))}
@@ -228,7 +238,6 @@ export default function CreateProjectPage() {
           </Card>
         )}
 
-        {/* Submit */}
         <Button
           type="submit"
           variant="primary"
@@ -242,13 +251,3 @@ export default function CreateProjectPage() {
     </div>
   );
 }
-
-const s = {
-  sectionLabel: { fontSize:'11px', fontWeight:700, color:'#6B7280', textTransform:'uppercase', letterSpacing:'0.8px', margin:'0 0 14px', display:'block' },
-  errorBox: { background:'rgba(239,68,68,0.1)', border:'1px solid rgba(239,68,68,0.25)', color:'#F87171', borderRadius:'10px', padding:'12px 16px', marginBottom:'20px', fontSize:'14px' },
-  roleRow: { display:'flex', alignItems:'center', gap:'12px', background:'#0D0E15', padding:'12px 16px', borderRadius:'10px', border:'1px solid #2D2D3F' },
-  roleInput: { flex:1, padding:'8px 12px', background:'#13141C', border:'1px solid #2D2D3F', borderRadius:'8px', color:'#F9FAFB', fontSize:'13px', fontFamily:'Inter, sans-serif', outline:'none' },
-  slotBtn: { width:'28px', height:'28px', borderRadius:'6px', background:'#1A1B26', border:'1px solid #2D2D3F', color:'#F9FAFB', cursor:'pointer', fontSize:'14px', fontWeight:700, fontFamily:'Inter, sans-serif', transition:'all 0.15s' },
-  removeBtn: { background:'none', border:'none', color:'#6B7280', cursor:'pointer', fontSize:'14px', padding:'4px', transition:'all 0.15s' },
-  addRoleBtn: { padding:'8px 16px', background:'rgba(124,58,237,0.15)', color:'#A855F7', border:'1px solid rgba(124,58,237,0.3)', borderRadius:'10px', fontSize:'13px', fontWeight:600, cursor:'pointer', fontFamily:'Inter, sans-serif' },
-};

@@ -31,13 +31,13 @@ export default function AdminProjectsPage() {
   };
 
   return (
-    <div style={{ padding: '24px', color: '#F9FAFB' }}>
+    <div className="p-6 text-[#F9FAFB]">
       <h2>Manage Projects</h2>
       {loading ? <p>Loading projects...</p> : (
-        <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: '20px' }}>
+        <table className="w-full border-collapse mt-5">
           <thead>
-            <tr style={{ borderBottom: '1px solid #2D2D3F', textAlign: 'left' }}>
-              <th style={{ padding: '12px' }}>Title</th>
+            <tr className="border-b border-[#2D2D3F] text-left">
+              <th className="p-3">Title</th>
               <th>Client ID</th>
               <th>Budget</th>
               <th>Status</th>
@@ -46,26 +46,25 @@ export default function AdminProjectsPage() {
           </thead>
           <tbody>
             {projects.map(p => (
-              <tr key={p.id} style={{ borderBottom: '1px solid #1A1B26' }}>
-                <td style={{ padding: '12px' }}>{p.title}</td>
+              <tr key={p.id} className="border-b border-[#1A1B26]">
+                <td className="p-3">{p.title}</td>
                 <td>{p.clientId}</td>
                 <td>₹{p.budget}</td>
                 <td>
-                  <span style={{ 
-                    padding: '4px 8px', borderRadius: '12px', fontSize: '12px',
-                    background: p.status === 'OPEN' ? '#10B98133' : '#6B728033',
-                    color: p.status === 'OPEN' ? '#10B981' : '#9CA3AF'
-                  }}>
+                  <span
+                    className={`py-1 px-2 rounded-[12px] text-[12px] ${
+                      p.status === 'OPEN'
+                        ? 'bg-[#10B98133] text-[#10B981]'
+                        : 'bg-[#6B728033] text-[#9CA3AF]'
+                    }`}
+                  >
                     {p.status}
                   </span>
                 </td>
                 <td>
-                  <button 
+                  <button
                     onClick={() => updateStatus(p.id, p.status)}
-                    style={{
-                      padding: '6px 12px', borderRadius: '6px', border: 'none', cursor: 'pointer',
-                      background: '#374151', color: '#fff'
-                    }}
+                    className="py-1.5 px-3 rounded-[6px] border-0 cursor-pointer bg-[#374151] text-white"
                   >
                     Toggle Status
                   </button>

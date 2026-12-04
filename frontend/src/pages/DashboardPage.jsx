@@ -11,8 +11,6 @@ export default function DashboardPage() {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading]   = useState(true);
   const [greeting, setGreeting] = useState('');
-  
-  // New state for dynamic stats
   const [appCount, setAppCount] = useState(0);
   const [freelancerCompRate, setFreelancerCompRate] = useState('0%');
 
@@ -22,14 +20,12 @@ export default function DashboardPage() {
     
     const uId = user.userId || user.id;
 
-    // IDOR Protection: Clients strictly fetch their own projects via /projects/my-projects
     const endpoint = isClient ? `/projects/my-projects?clientId=${uId}` : '/projects';
     API.get(endpoint)
       .then(r => setProjects(Array.isArray(r.data) ? r.data : []))
       .catch(() => setProjects([]))
       .finally(() => setLoading(false));
 
-    // Fetch Freelancer specific stats
     if (!isClient && uId) {
       API.get(`/projects/applications/freelancer/${uId}`)
         .then(r => setAppCount(Array.isArray(r.data) ? r.data.length : 0))
@@ -49,127 +45,129 @@ export default function DashboardPage() {
   const teamCount = projects.filter(p => p.projectType === 'TEAM').length;
   const myCount   = projects.length;
 
-  // Calculate Client Stats dynamically
   const totalBudgetNum = projects.reduce((acc, p) => acc + (Number(p.budget) || 0), 0);
   const formattedBudget = totalBudgetNum >= 1000 ? `₹${(totalBudgetNum/1000).toFixed(1)}K` : `₹${totalBudgetNum}`;
   const clientCompleted = projects.filter(p => p.status === 'COMPLETED').length;
   const clientCompRate = projects.length > 0 ? `${Math.round((clientCompleted / projects.length) * 100)}%` : '0%';
 
   const stats = [
-    { label: isClient ? 'My Projects' : 'Open Projects', value: myCount,              icon:'📋', color:'#A855F7', glow:'rgba(168,85,247,0.15)' },
-    { label: 'Team Projects',                             value: teamCount,             icon:'👥', color:'#60A5FA', glow:'rgba(96,165,250,0.15)'  },
-    { label: isClient ? 'Total Budget' : 'Applications',  value: isClient ? formattedBudget : appCount.toString(), icon:'💰', color:'#34D399', glow:'rgba(52,211,153,0.15)'  },
-    { label: 'Completion Rate',                           value: isClient ? clientCompRate : freelancerCompRate, icon:'🏆', color:'#FBBF24', glow:'rgba(251,191,36,0.15)'  },
+    { label: isClient ? 'My Projects' : 'Open Projects', value: myCount, icon:'📋', glowClass:'bg-[rgba(168,85,247,0.15)]' },
+    { label: 'Team Projects', value: teamCount, icon:'👥', glowClass:'bg-[rgba(96,165,250,0.15)]' },
+    { label: isClient ? 'Total Budget' : 'Applications', value: isClient ? formattedBudget : appCount.toString(), icon:'💰', glowClass:'bg-[rgba(52,211,153,0.15)]' },
+    { label: 'Completion Rate', value: isClient ? clientCompRate : freelancerCompRate, icon:'🏆', glowClass:'bg-[rgba(251,191,36,0.15)]' },
+  ];
+
+  const STAT_DELAYS = [
+    '[animation-delay:0.1s]',
+    '[animation-delay:0.16s]',
+    '[animation-delay:0.22s]',
+    '[animation-delay:0.28s]',
   ];
 
   const quickActions = isClient
     ? [
-        { label:'Post Project',   to:'/create-project',   icon:'✚',  color:'#7C3AED' },
-        { label:'Browse Talent',  to:'/projects',         icon:'🔍', color:'#3B82F6' },
-        { label:'My Team',        to:'/team/1',           icon:'👥', color:'#10B981' },
-        { label:'Team Chat',      to:'/chat/1',           icon:'💬', color:'#F59E0B' },
-        { label:'Task Board',     to:'/kanban/1',         icon:'📌', color:'#EC4899' },
-        { label:'Profile',        to:'/profile',          icon:'👤', color:'#8B5CF6' },
+        { label:'Post Project',   to:'/create-project',   icon:'✚',  boxClass:'bg-[#7C3AED15] border-[#7C3AED30]' },
+        { label:'Browse Talent',  to:'/projects',         icon:'🔍', boxClass:'bg-[#3B82F615] border-[#3B82F630]' },
+        { label:'My Team',        to:'/team/1',           icon:'👥', boxClass:'bg-[#10B98115] border-[#10B98130]' },
+        { label:'Team Chat',      to:'/chat/1',           icon:'💬', boxClass:'bg-[#F59E0B15] border-[#F59E0B30]' },
+        { label:'Task Board',     to:'/kanban/1',         icon:'📌', boxClass:'bg-[#EC489915] border-[#EC489930]' },
+        { label:'Profile',        to:'/profile',          icon:'👤', boxClass:'bg-[#8B5CF615] border-[#8B5CF630]' },
       ]
     : [
-        { label:'Find Projects',  to:'/projects',         icon:'🔍', color:'#7C3AED' },
-        { label:'My Team',        to:'/team/1',           icon:'👥', color:'#10B981' },
-        { label:'Team Chat',      to:'/chat/1',           icon:'💬', color:'#3B82F6' },
-        { label:'Task Board',     to:'/kanban/1',         icon:'📌', color:'#F59E0B' },
-        { label:'My Profile',     to:'/profile',          icon:'👤', color:'#8B5CF6' },
+        { label:'Find Projects',  to:'/projects',         icon:'🔍', boxClass:'bg-[#7C3AED15] border-[#7C3AED30]' },
+        { label:'My Team',        to:'/team/1',           icon:'👥', boxClass:'bg-[#10B98115] border-[#10B98130]' },
+        { label:'Team Chat',      to:'/chat/1',           icon:'💬', boxClass:'bg-[#3B82F615] border-[#3B82F630]' },
+        { label:'Task Board',     to:'/kanban/1',         icon:'📌', boxClass:'bg-[#F59E0B15] border-[#F59E0B30]' },
+        { label:'My Profile',     to:'/profile',          icon:'👤', boxClass:'bg-[#8B5CF615] border-[#8B5CF630]' },
       ];
 
   return (
-    <div style={s.page}>
-      <style>{`
-        @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
-        @keyframes shimmer { 0%{background-position:-600px 0} 100%{background-position:600px 0} }
-        .dash-card { animation: fadeUp 0.4s ease both; }
-        .qa-card:hover { transform: translateY(-3px) !important; border-color:#7C3AED !important; box-shadow: 0 8px 24px rgba(124,58,237,0.25) !important; }
-        .qa-card { transition: all 0.2s cubic-bezier(0.4,0,0.2,1) !important; }
-        .skeleton { background: linear-gradient(90deg, #13141C 25%, #1A1B26 50%, #13141C 75%); background-size: 600px 100%; animation: shimmer 1.5s infinite; border-radius: 16px; }
-      `}</style>
-
-      {/* Hero Welcome Banner */}
-      <div style={s.heroBanner} className="dash-card">
-        <div style={{ position:'relative', zIndex:1 }}>
-          <div style={s.roleBadgeWrap}>
-            <span style={{
-              ...s.roleBadge,
-              background: isClient ? 'rgba(124,58,237,0.2)' : 'rgba(16,185,129,0.2)',
-              color:      isClient ? '#A855F7' : '#34D399',
-              borderColor: isClient ? 'rgba(124,58,237,0.4)' : 'rgba(16,185,129,0.4)',
-            }}>
+    <div className="flex flex-col gap-6 font-sans w-full">
+      <div className="animate-fade-up bg-[linear-gradient(135deg,#13141C_0%,#1A1B26_100%)] border border-[#2D2D3F] rounded-[24px] py-8 px-9 flex justify-between items-center flex-wrap gap-5 relative overflow-hidden shadow-[0_8px_32px_rgba(0,0,0,0.4)]">
+        <div className="relative z-[1]">
+          <div className="mb-3">
+            <span
+              className={`py-1 px-3.5 rounded-[20px] border text-[11px] font-extrabold tracking-[0.8px] uppercase ${
+                isClient
+                  ? 'bg-[rgba(124,58,237,0.2)] text-[#A855F7] border-[rgba(124,58,237,0.4)]'
+                  : 'bg-[rgba(16,185,129,0.2)] text-[#34D399] border-[rgba(16,185,129,0.4)]'
+              }`}
+            >
               {isClient ? '💼 CLIENT WORKSPACE' : '💻 FREELANCER WORKSPACE'}
             </span>
           </div>
 
-          <h1 style={s.heroTitle}>{greeting}, <span style={s.heroName}>{displayName}</span> 👋</h1>
-          <p style={s.heroSub}>
+          <h1 className="text-[28px] font-extrabold text-[#F9FAFB] m-0 mb-2 tracking-[-0.5px]">
+            {greeting},{' '}
+            <span className="bg-[linear-gradient(135deg,#A855F7,#6366F1)] bg-clip-text text-transparent">
+              {displayName}
+            </span>{' '}
+            👋
+          </h1>
+          <p className="text-[14px] text-[#9CA3AF] m-0 max-w-[540px] leading-[1.6]">
             {isClient
               ? 'Manage your posted projects, review applications, and build multi-role teams.'
               : 'Discover top projects, collaborate with teams, and deliver great work.'}
           </p>
         </div>
 
-        {/* Action Button */}
-        <div style={{ position:'relative', zIndex:1, flexShrink:0 }}>
+        <div className="relative z-[1] shrink-0">
           {isClient ? (
-            <Link to="/create-project" style={s.primaryCta}>✚ Post New Project</Link>
+            <Link
+              to="/create-project"
+              className="py-3.5 px-7 bg-[linear-gradient(135deg,#7C3AED,#6366F1)] text-[#F9FAFB] rounded-[12px] text-[14px] font-bold no-underline shadow-[0_4px_20px_rgba(124,58,237,0.4)] inline-block"
+            >
+              ✚ Post New Project
+            </Link>
           ) : (
-            <Link to="/projects" style={s.primaryCta}>🔍 Explore Open Jobs</Link>
+            <Link
+              to="/projects"
+              className="py-3.5 px-7 bg-[linear-gradient(135deg,#7C3AED,#6366F1)] text-[#F9FAFB] rounded-[12px] text-[14px] font-bold no-underline shadow-[0_4px_20px_rgba(124,58,237,0.4)] inline-block"
+            >
+              🔍 Explore Open Jobs
+            </Link>
           )}
         </div>
 
-        {/* Ambient Hero Glow */}
-        <div style={s.heroGlow} />
+        <div className="absolute -top-[40%] -right-[10%] w-[400px] h-[400px] bg-[radial-gradient(ellipse,rgba(124,58,237,0.15)_0%,transparent_70%)] pointer-events-none z-0" />
       </div>
 
-      {/* Metrics Row */}
-      <div style={s.statsGrid}>
+      <div className="grid grid-cols-4 gap-4">
         {stats.map((st, i) => (
           <div
             key={st.label}
-            className="dash-card"
-            style={{ ...s.statCard, animationDelay: `${i * 0.06 + 0.1}s` }}
+            className={`animate-fade-up bg-[#13141C] rounded-[16px] py-5 px-6 border border-[#2D2D3F] flex flex-col ${STAT_DELAYS[i] || ''}`}
           >
-            <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:'12px' }}>
-              <span style={{ fontSize:'13px', color:'#6B7280', fontWeight:600 }}>{st.label}</span>
-              <div style={{
-                width:'36px', height:'36px', borderRadius:'10px',
-                background: st.glow, display:'flex', alignItems:'center', justifyContent:'center',
-                fontSize:'18px',
-              }}>{st.icon}</div>
+            <div className="flex justify-between items-start mb-3">
+              <span className="text-[13px] text-[#6B7280] font-semibold">{st.label}</span>
+              <div className={`w-9 h-9 rounded-[10px] ${st.glowClass} flex items-center justify-center text-[18px]`}>
+                {st.icon}
+              </div>
             </div>
-            <div style={{ fontSize:'28px', fontWeight:800, color:'#F9FAFB', letterSpacing:'-0.5px' }}>
+            <div className="text-[28px] font-extrabold text-[#F9FAFB] tracking-[-0.5px]">
               {loading ? '—' : st.value}
             </div>
           </div>
         ))}
       </div>
 
-      {/* Two Column Grid: Quick Actions + Recent Activity */}
-      <div style={s.twoCol}>
-
-        {/* Left Column: Quick Actions */}
-        <div className="dash-card" style={{ animationDelay:'0.3s' }}>
+      <div className="grid grid-cols-2 gap-5 items-start">
+        <div className="animate-fade-up [animation-delay:0.3s]">
           <Card padding="24px">
-            <h3 style={s.sectionTitle}>Quick Workspaces</h3>
-            <div style={{ display:'grid', gridTemplateColumns:'repeat(3, 1fr)', gap:'12px' }}>
+            <h3 className="text-[16px] font-extrabold text-[#F9FAFB] m-0 mb-4 tracking-[-0.3px]">
+              Quick Workspaces
+            </h3>
+            <div className="grid grid-cols-3 gap-3">
               {quickActions.map(action => (
                 <Link
                   key={action.label}
                   to={action.to}
-                  className="qa-card"
-                  style={s.qaCard}
+                  className="flex flex-col items-center justify-center bg-[#0D0E15] border border-[#2D2D3F] rounded-[14px] py-[18px] px-3 no-underline cursor-pointer transition-all duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] hover:-translate-y-[3px] hover:border-[#7C3AED] hover:shadow-[0_8px_24px_rgba(124,58,237,0.25)]"
                 >
-                  <div style={{
-                    width:'42px', height:'42px', borderRadius:'12px',
-                    background: `${action.color}15`, border: `1px solid ${action.color}30`,
-                    display:'flex', alignItems:'center', justifyContent:'center',
-                    fontSize:'20px', marginBottom:'10px',
-                  }}>{action.icon}</div>
-                  <span style={{ fontSize:'13px', fontWeight:700, color:'#F9FAFB', textAlign:'center' }}>
+                  <div className={`w-[42px] h-[42px] rounded-[12px] border ${action.boxClass} flex items-center justify-center text-[20px] mb-2.5`}>
+                    {action.icon}
+                  </div>
+                  <span className="text-[13px] font-bold text-[#F9FAFB] text-center">
                     {action.label}
                   </span>
                 </Link>
@@ -178,46 +176,53 @@ export default function DashboardPage() {
           </Card>
         </div>
 
-        {/* Right Column: Projects / Activity */}
-        <div className="dash-card" style={{ animationDelay:'0.35s' }}>
+        <div className="animate-fade-up [animation-delay:0.35s]">
           <Card padding="24px">
-            <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'16px' }}>
-              <h3 style={s.sectionTitle}>
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-[16px] font-extrabold text-[#F9FAFB] m-0 mb-4 tracking-[-0.3px]">
                 {isClient ? 'My Active Projects' : 'Recommended Projects'}
               </h3>
-              <Link to="/projects" style={{ fontSize:'12px', color:'#A855F7', fontWeight:700 }}>
+              <Link to="/projects" className="text-[12px] text-[#A855F7] font-bold">
                 View All →
               </Link>
             </div>
 
             {loading ? (
-              <div style={{ display:'flex', flexDirection:'column', gap:'10px' }}>
-                {[1,2,3].map(i => <div key={i} className="skeleton" style={{ height:'60px' }} />)}
+              <div className="flex flex-col gap-2.5">
+                {[1,2,3].map(i => (
+                  <div
+                    key={i}
+                    className="h-[60px] bg-[linear-gradient(90deg,#13141C_25%,#1A1B26_50%,#13141C_75%)] bg-[length:600px_100%] animate-shimmer rounded-[16px]"
+                  />
+                ))}
               </div>
             ) : projects.length === 0 ? (
-              <div style={{ textAlign:'center', padding:'32px 0', color:'#6B7280' }}>
-                <div style={{ fontSize:'36px', marginBottom:'8px' }}>📂</div>
-                <p style={{ margin:0, fontSize:'14px', color:'#F9FAFB', fontWeight:600 }}>No projects found</p>
-                <p style={{ margin:'4px 0 0', fontSize:'12px' }}>
+              <div className="text-center py-8 text-[#6B7280]">
+                <div className="text-[36px] mb-2">📂</div>
+                <p className="m-0 text-[14px] text-[#F9FAFB] font-semibold">No projects found</p>
+                <p className="mt-1 mb-0 text-[12px]">
                   {isClient ? 'Post your first project to start hiring!' : 'Check back soon for new opportunities.'}
                 </p>
               </div>
             ) : (
-              <div style={{ display:'flex', flexDirection:'column', gap:'10px' }}>
+              <div className="flex flex-col gap-2.5">
                 {projects.slice(0, 4).map(p => (
-                  <div key={p.id} style={s.projRow}>
+                  <div
+                    key={p.id}
+                    className="flex justify-between items-center py-3 px-3.5 rounded-[12px] bg-[#0D0E15] border border-[#2D2D3F]"
+                  >
                     <div>
-                      <h4 style={s.projRowTitle}>{p.title}</h4>
-                      <div style={{ display:'flex', gap:'8px', alignItems:'center', marginTop:'4px' }}>
+                      <h4 className="text-[14px] font-bold text-[#F9FAFB] m-0">{p.title}</h4>
+                      <div className="flex gap-2 items-center mt-1">
                         <Badge color={p.projectType === 'TEAM' ? 'purple' : 'blue'}>
                           {p.projectType === 'TEAM' ? '👥 Team' : '👤 Solo'}
                         </Badge>
-                        <span style={{ fontSize:'12px', color:'#6B7280' }}>{p.category || 'General'}</span>
+                        <span className="text-[12px] text-[#6B7280]">{p.category || 'General'}</span>
                       </div>
                     </div>
-                    <div style={{ textAlign:'right' }}>
-                      <span style={{ fontSize:'15px', fontWeight:800, color:'#34D399' }}>₹{p.budget}</span>
-                      <div style={{ marginTop:'2px' }}>
+                    <div className="text-right">
+                      <span className="text-[15px] font-extrabold text-[#34D399]">₹{p.budget}</span>
+                      <div className="mt-[2px]">
                         <Badge color={p.status === 'OPEN' ? 'green' : 'gray'}>{p.status}</Badge>
                       </div>
                     </div>
@@ -227,62 +232,7 @@ export default function DashboardPage() {
             )}
           </Card>
         </div>
-
       </div>
     </div>
   );
 }
-
-const s = {
-  page: {
-    display:'flex', flexDirection:'column', gap:'24px',
-    fontFamily:'Inter, sans-serif', width:'100%',
-  },
-  heroBanner: {
-    background:'linear-gradient(135deg, #13141C 0%, #1A1B26 100%)',
-    border:'1px solid #2D2D3F', borderRadius:'24px',
-    padding:'32px 36px', display:'flex', justifyContent:'space-between',
-    alignItems:'center', flexWrap:'wrap', gap:'20px',
-    position:'relative', overflow:'hidden',
-    boxShadow:'0 8px 32px rgba(0,0,0,0.4)',
-  },
-  heroGlow: {
-    position:'absolute', top:'-40%', right:'-10%', width:'400px', height:'400px',
-    background:'radial-gradient(ellipse, rgba(124,58,237,0.15) 0%, transparent 70%)',
-    pointerEvents:'none', zIndex:0,
-  },
-  roleBadgeWrap: { marginBottom:'12px' },
-  roleBadge: {
-    padding:'4px 14px', borderRadius:'20px', border:'1px solid',
-    fontSize:'11px', fontWeight:800, letterSpacing:'0.8px', textTransform:'uppercase',
-  },
-  heroTitle: { fontSize:'28px', fontWeight:800, color:'#F9FAFB', margin:'0 0 8px', letterSpacing:'-0.5px' },
-  heroName: { background:'linear-gradient(135deg, #A855F7, #6366F1)', WebkitBackgroundClip:'text', WebkitTextFillColor:'transparent' },
-  heroSub: { fontSize:'14px', color:'#9CA3AF', margin:0, maxWidth:'540px', lineHeight:1.6 },
-  primaryCta: {
-    padding:'14px 28px', background:'linear-gradient(135deg, #7C3AED, #6366F1)',
-    color:'#F9FAFB', borderRadius:'12px', fontSize:'14px', fontWeight:700,
-    textDecoration:'none', boxShadow:'0 4px 20px rgba(124,58,237,0.4)', display:'inline-block',
-  },
-  statsGrid: {
-    display:'grid', gridTemplateColumns:'repeat(4, 1fr)',
-    gap:'16px',
-  },
-  statCard: {
-    background:'#13141C', borderRadius:'16px', padding:'20px 24px',
-    border:'1px solid #2D2D3F', display:'flex', flexDirection:'column',
-  },
-  twoCol: { display:'grid', gridTemplateColumns:'1fr 1fr', gap:'20px', alignItems:'start' },
-  sectionTitle: { fontSize:'16px', fontWeight:800, color:'#F9FAFB', margin:'0 0 16px', letterSpacing:'-0.3px' },
-  qaCard: {
-    display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center',
-    background:'#0D0E15', border:'1px solid #2D2D3F', borderRadius:'14px',
-    padding:'18px 12px', textDecoration:'none', cursor:'pointer',
-  },
-  projRow: {
-    display:'flex', justifyContent:'space-between', alignItems:'center',
-    padding:'12px 14px', borderRadius:'12px', background:'#0D0E15',
-    border:'1px solid #2D2D3F',
-  },
-  projRowTitle: { fontSize:'14px', fontWeight:700, color:'#F9FAFB', margin:0 },
-};

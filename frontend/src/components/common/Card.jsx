@@ -1,47 +1,38 @@
-// src/components/common/Card.jsx
-// Glassmorphism dark card container with optional hover elevation
 import React from 'react';
+
+const PADDING_CLASSES = {
+  '20px': 'p-5',
+  '22px': 'p-[22px]',
+  '24px': 'p-6',
+  '60px': 'p-[60px]',
+  '80px': 'p-20',
+};
 
 export default function Card({
   children,
-  style = {},
+  style,
   hover = true,
   glow = false,
   padding = '24px',
   className = '',
   onClick,
 }) {
-  const base = {
-    background: '#13141C',
-    border: `1px solid ${glow ? 'rgba(124,58,237,0.35)' : '#2D2D3F'}`,
-    borderRadius: '16px',
-    padding,
-    position: 'relative',
-    transition: 'all 0.2s cubic-bezier(0.4,0,0.2,1)',
-    boxShadow: glow ? '0 0 24px rgba(124,58,237,0.1)' : '0 1px 3px rgba(0,0,0,0.3)',
-    cursor: onClick ? 'pointer' : 'default',
-    ...style,
-  };
+  const paddingClass = PADDING_CLASSES[padding] || '';
+  const mergedStyle = !paddingClass || style ? { ...(!paddingClass ? { padding } : {}), ...style } : undefined;
 
   return (
     <div
-      className={className}
-      style={base}
+      className={`bg-[#13141C] border rounded-[16px] relative transition-all duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] ${
+        glow
+          ? 'border-[rgba(124,58,237,0.35)] shadow-[0_0_24px_rgba(124,58,237,0.1)]'
+          : 'border-[#2D2D3F] shadow-[0_1px_3px_rgba(0,0,0,0.3)]'
+      } ${onClick ? 'cursor-pointer' : 'cursor-default'} ${
+        hover
+          ? 'hover:-translate-y-0.5 hover:border-[rgba(124,58,237,0.4)] hover:shadow-[0_8px_32px_rgba(0,0,0,0.4),0_0_0_1px_rgba(124,58,237,0.15)]'
+          : ''
+      } ${paddingClass} ${className}`}
+      style={mergedStyle}
       onClick={onClick}
-      onMouseEnter={e => {
-        if (hover) {
-          e.currentTarget.style.transform = 'translateY(-2px)';
-          e.currentTarget.style.borderColor = 'rgba(124,58,237,0.4)';
-          e.currentTarget.style.boxShadow = '0 8px 32px rgba(0,0,0,0.4), 0 0 0 1px rgba(124,58,237,0.15)';
-        }
-      }}
-      onMouseLeave={e => {
-        if (hover) {
-          e.currentTarget.style.transform = '';
-          e.currentTarget.style.borderColor = glow ? 'rgba(124,58,237,0.35)' : '#2D2D3F';
-          e.currentTarget.style.boxShadow = glow ? '0 0 24px rgba(124,58,237,0.1)' : '0 1px 3px rgba(0,0,0,0.3)';
-        }
-      }}
     >
       {children}
     </div>

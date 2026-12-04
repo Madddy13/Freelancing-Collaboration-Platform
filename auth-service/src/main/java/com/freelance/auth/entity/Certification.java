@@ -19,7 +19,7 @@ public class Certification {
     @Column(nullable = false)
     private String organization;
 
-    private String issueDate; // String type ensures manual typing and calendar dates save cleanly
+    private String issueDate;
 
     private String credentialId;
 
@@ -27,7 +27,7 @@ public class Certification {
     private String credentialUrl;
 
     @Column(columnDefinition = "LONGTEXT")
-    private String certificatePdfUrl; // Longtext accommodates PDF file paths and Data URLs without truncation
+    private String certificatePdfUrl;
 
     public Certification() {}
 

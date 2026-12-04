@@ -58,7 +58,6 @@ public class EmailService {
                 log.warn("SMTP email dispatch failed: {}. Falling back to console log token output.", e.getMessage());
             }
         }
-        // Fallback logger for frictionless local development
         log.info("\n========================================================"
                 + "\n[EMAIL TOKEN FALLBACK LOG]"
                 + "\nTo: " + toEmail

@@ -33,7 +33,6 @@ public class ProjectService {
         this.restTemplate = new RestTemplate();
     }
 
-    // Creates both INDIVIDUAL and TEAM projects
     public Project createProject(ProjectRequestDTO dto) {
         Project project = new Project();
         project.setClientId(dto.getClientId());
@@ -45,14 +44,13 @@ public class ProjectService {
         project.setRequiredSkills(dto.getRequiredSkills());
         project.setCategory(dto.getCategory());
 
-        // For TEAM projects: map each RoleRequirementDTO to entity
         if (dto.getProjectType() == ProjectType.TEAM && dto.getRoleRequirements() != null) {
             for (RoleRequirementDTO roleDTO : dto.getRoleRequirements()) {
                 ProjectRoleRequirement req = new ProjectRoleRequirement();
                 req.setRoleName(roleDTO.getRoleName());
                 req.setTotalSlots(roleDTO.getTotalSlots());
                 req.setFilledSlots(0);
-                req.setProject(project); // Bidirectional mapping
+                req.setProject(project);
                 project.getRoleRequirements().add(req);
             }
         }
@@ -77,11 +75,9 @@ public class ProjectService {
         return projectRepository.findByClientId(clientId);
     }
 
-    // Fetch projects where a freelancer has been ACCEPTED or is a TeamMember
     public List<Project> getProjectsByFreelancer(Long freelancerId) {
         Set<Long> projectIds = new LinkedHashSet<>();
 
-        // 1. Accepted Applications
         List<Application> apps = applicationRepository.findByFreelancerId(freelancerId);
         for (Application app : apps) {
             if (app.getStatus() == ApplicationStatus.ACCEPTED && app.getProjectId() != null) {
@@ -89,7 +85,6 @@ public class ProjectService {
             }
         }
 
-        // 2. Team Member mapping
         List<TeamMember> members = teamMemberRepository.findByUserId(freelancerId);
         for (TeamMember m : members) {
             if (m.getTeamId() != null) {
@@ -112,7 +107,6 @@ public class ProjectService {
         return projectRepository.save(project);
     }
 
-    // Enforce Idempotency — One application per freelancer per project
     public Application applyToProject(Application application) {
         if (applicationRepository.existsByFreelancerIdAndProjectId(application.getFreelancerId(), application.getProjectId())) {
             throw new RuntimeException("You have already applied to this project.");
@@ -144,7 +138,6 @@ public class ProjectService {
                 return details;
             }
         } catch (Exception ignored) {
-            // Fallback if auth-service is temporarily offline or disconnected
         }
         details.put("fullName", "Freelancer #" + userId);
         details.put("email", "freelancer" + userId + "@platform.com");
@@ -177,7 +170,6 @@ public class ProjectService {
             throw new RuntimeException("Application already accepted.");
         }
 
-        // 1. Update Role Capacity
         String roleName = "Hired Freelancer";
         if (app.getProjectRoleId() != null) {
             ProjectRoleRequirement role = roleRequirementRepository
@@ -196,7 +188,6 @@ public class ProjectService {
         app.setStatus(ApplicationStatus.ACCEPTED);
         Application saved = applicationRepository.save(app);
 
-        // 2. Find or Create Team
         Team team = teamRepository.findByProjectId(app.getProjectId())
                 .orElseGet(() -> {
                     Team newTeam = new Team();
@@ -205,14 +196,12 @@ public class ProjectService {
                     return teamRepository.save(newTeam);
                 });
 
-        // 3. Add Member with Real Name/Email
         if (!teamMemberRepository.existsByTeamIdAndUserId(team.getId(), app.getFreelancerId())) {
             TeamMember member = new TeamMember();
             member.setTeamId(team.getId());
             member.setUserId(app.getFreelancerId());
             member.setRole(roleName);
 
-            // Fetch Real User Details from Auth Service via REST
             Map<String, String> details = fetchUserDetails(app.getFreelancerId());
             member.setUserName(details.get("fullName"));
             member.setUserEmail(details.get("email"));

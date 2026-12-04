@@ -1,6 +1,4 @@
-// src/components/common/Input.jsx
-// Dark-themed input with neon purple focus ring
-import React, { useState } from 'react';
+import React from 'react';
 
 export default function Input({
   label,
@@ -12,128 +10,67 @@ export default function Input({
   icon,
   rightEl,
   error,
-  style = {},
+  style,
+  className = '',
   rows,
   min,
   ...props
 }) {
-  const [focused, setFocused] = useState(false);
-
-  const wrapStyle = {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '6px',
-  };
-
-  const labelStyle = {
-    fontSize: '12px',
-    fontWeight: 600,
-    color: '#9CA3AF',
-    textTransform: 'uppercase',
-    letterSpacing: '0.5px',
-  };
-
-  const inputWrapStyle = {
-    position: 'relative',
-    display: 'flex',
-    alignItems: 'center',
-  };
-
-  const inputStyle = {
-    width: '100%',
-    padding: icon ? '11px 14px 11px 42px' : '11px 14px',
-    paddingRight: rightEl ? '42px' : '14px',
-    background: '#0D0E15',
-    border: `1.5px solid ${focused ? '#7C3AED' : error ? '#EF4444' : '#2D2D3F'}`,
-    borderRadius: '10px',
-    color: '#F9FAFB',
-    fontSize: '14px',
-    fontFamily: 'Inter, sans-serif',
-    outline: 'none',
-    transition: 'all 0.2s ease',
-    boxShadow: focused ? '0 0 0 3px rgba(124,58,237,0.15)' : 'none',
-    resize: rows ? 'vertical' : 'none',
-    boxSizing: 'border-box',
-    ...style,
-  };
-
-  const iconStyle = {
-    position: 'absolute',
-    left: '14px',
-    color: focused ? '#7C3AED' : '#6B7280',
-    fontSize: '16px',
-    pointerEvents: 'none',
-    transition: 'color 0.2s',
-    lineHeight: 1,
-  };
-
-  const rightStyle = {
-    position: 'absolute',
-    right: '12px',
-    color: '#6B7280',
-  };
+  const inputClassName = `w-full py-[11px] ${icon ? 'pl-[42px]' : 'pl-[14px]'} ${rightEl ? 'pr-[42px]' : 'pr-[14px]'} bg-[#0D0E15] border-[1.5px] ${error ? 'border-[#EF4444]' : 'border-[#2D2D3F]'} rounded-[10px] text-[#F9FAFB] text-[14px] font-sans outline-none focus:outline-none focus:ring-0 focus:border-[#7C3AED] focus:shadow-[0_0_0_3px_rgba(124,58,237,0.15)] transition-all duration-200 box-border ${rows ? 'resize-y' : 'resize-none'} ${className}`;
 
   const commonProps = {
     value,
     onChange,
     placeholder,
     required,
-    onFocus: () => setFocused(true),
-    onBlur: () => setFocused(false),
-    style: inputStyle,
+    className: inputClassName,
+    style,
     min,
     ...props,
   };
 
   return (
-    <div style={wrapStyle}>
-      {label && <label style={labelStyle}>{label}</label>}
-      <div style={inputWrapStyle}>
-        {icon && <span style={iconStyle}>{icon}</span>}
+    <div className="flex flex-col gap-1.5">
+      {label && (
+        <label className="text-[12px] font-semibold text-[#9CA3AF] uppercase tracking-[0.5px]">
+          {label}
+        </label>
+      )}
+      <div className="relative flex items-center group">
+        {icon && (
+          <span className="absolute left-[14px] text-[#6B7280] group-focus-within:text-[#7C3AED] text-[16px] pointer-events-none transition-colors duration-200 leading-none">
+            {icon}
+          </span>
+        )}
         {rows ? (
           <textarea type={type} rows={rows} {...commonProps} />
         ) : (
           <input type={type} {...commonProps} />
         )}
-        {rightEl && <div style={rightStyle}>{rightEl}</div>}
+        {rightEl && (
+          <div className="absolute right-[12px] text-[#6B7280]">{rightEl}</div>
+        )}
       </div>
       {error && (
-        <span style={{ fontSize: '12px', color: '#EF4444' }}>{error}</span>
+        <span className="text-[12px] text-[#EF4444]">{error}</span>
       )}
     </div>
   );
 }
 
-// Select variant
-export function Select({ label, value, onChange, children, style = {} }) {
-  const [focused, setFocused] = useState(false);
+export function Select({ label, value, onChange, children, style, className = '' }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+    <div className="flex flex-col gap-1.5">
       {label && (
-        <label style={{ fontSize: '12px', fontWeight: 600, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+        <label className="text-[12px] font-semibold text-[#9CA3AF] uppercase tracking-[0.5px]">
           {label}
         </label>
       )}
       <select
         value={value}
         onChange={onChange}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
-        style={{
-          width: '100%',
-          padding: '11px 14px',
-          background: '#0D0E15',
-          border: `1.5px solid ${focused ? '#7C3AED' : '#2D2D3F'}`,
-          borderRadius: '10px',
-          color: '#F9FAFB',
-          fontSize: '14px',
-          fontFamily: 'Inter, sans-serif',
-          outline: 'none',
-          boxShadow: focused ? '0 0 0 3px rgba(124,58,237,0.15)' : 'none',
-          transition: 'all 0.2s ease',
-          cursor: 'pointer',
-          ...style,
-        }}
+        style={style}
+        className={`w-full px-[14px] py-[11px] bg-[#0D0E15] border-[1.5px] border-[#2D2D3F] rounded-[10px] text-[#F9FAFB] text-[14px] font-sans outline-none focus:outline-none focus:ring-0 focus:border-[#7C3AED] focus:shadow-[0_0_0_3px_rgba(124,58,237,0.15)] transition-all duration-200 cursor-pointer ${className}`}
       >
         {children}
       </select>

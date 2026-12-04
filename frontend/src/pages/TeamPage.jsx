@@ -27,29 +27,26 @@ export default function TeamPage() {
     try {
       let all = [];
       if (isClient) {
-        // Client: Fetch projects posted by this client
         try {
           const res = await API.get(`/projects/my-projects?clientId=${userId}`);
           all = Array.isArray(res.data) ? res.data : [];
-        } catch { /* ignore */ }
+        } catch {}
 
         if (all.length === 0) {
           try {
             const fallbackRes = await API.get(`/projects/client/${userId}`);
             all = Array.isArray(fallbackRes.data) ? fallbackRes.data : [];
-          } catch { /* ignore */ }
+          } catch {}
         }
       } else if (isFreelancer) {
-        // Freelancer: Fetch ONLY projects where freelancer has been ACCEPTED / HIRED into the team
         try {
           const res = await API.get(`/projects/freelancer/${userId}`);
           all = Array.isArray(res.data) ? res.data : [];
-        } catch { /* ignore */ }
+        } catch {}
       }
 
       setProjects(all);
 
-      // Load team structure and members for each project
       const map = {};
       for (const p of all) {
         try {
@@ -57,7 +54,6 @@ export default function TeamPage() {
           const membersRes = await API.get(`/projects/teams/${teamRes.data.id}/members`);
           const rawMembers = Array.isArray(membersRes.data) ? membersRes.data : [];
 
-          // Enrich team members with real user profiles from auth-service
           const enrichedMembers = await Promise.all(
             rawMembers.map(async (m) => {
               if (m.userName && !m.userName.startsWith('Freelancer #')) {
@@ -82,7 +78,7 @@ export default function TeamPage() {
         } catch { map[p.id] = null; }
       }
       setTeamsData(map);
-    } catch { /* swallow */ }
+    } catch {}
     finally { setLoading(false); }
   };
 
@@ -94,26 +90,26 @@ export default function TeamPage() {
       : name.substring(0, 2).toUpperCase();
   };
 
-  const AVATAR_COLORS = ['#7C3AED','#3B82F6','#10B981','#F59E0B','#EC4899','#6366F1'];
+  const AVATAR_BG_CLASSES = [
+    'bg-[#7C3AED]',
+    'bg-[#3B82F6]',
+    'bg-[#10B981]',
+    'bg-[#F59E0B]',
+    'bg-[#EC4899]',
+    'bg-[#6366F1]',
+  ];
+
+  const linkBtnClass =
+    'inline-flex items-center gap-1.5 py-[9px] px-[18px] bg-[linear-gradient(135deg,#7C3AED,#6366F1)] text-[#F9FAFB] rounded-[10px] text-[13px] font-bold no-underline shadow-[0_4px_14px_rgba(124,58,237,0.35)]';
 
   return (
-    <div style={{ fontFamily:'Inter, sans-serif', width: '100%' }}>
-      <style>{`
-        @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-        @keyframes shimmer{0%{background-position:-600px 0}100%{background-position:600px 0}}
-        .team-card{animation:fadeUp 0.35s ease both;}
-        .member-card:hover{border-color:rgba(124,58,237,0.4) !important;transform:translateY(-1px);}
-        .member-card{transition:all 0.2s ease !important;}
-        .skeleton{background:linear-gradient(90deg,#13141C 25%,#1A1B26 50%,#13141C 75%);background-size:600px 100%;animation:shimmer 1.5s infinite;border-radius:12px;}
-      `}</style>
-
-      {/* Header */}
-      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-end', flexWrap:'wrap', gap:'16px', marginBottom:'28px' }} className="page-fade">
+    <div className="font-sans w-full">
+      <div className="flex justify-between items-end flex-wrap gap-4 mb-7 page-fade">
         <div>
-          <h1 style={{ fontSize:'24px', fontWeight:800, color:'#F9FAFB', margin:'0 0 4px' }}>
+          <h1 className="text-[24px] font-extrabold text-[#F9FAFB] m-0 mb-1">
             {isClient ? 'My Project Teams' : 'My Hired Teams'}
           </h1>
-          <p style={{ color:'#6B7280', fontSize:'14px', margin:0 }}>
+          <p className="text-[#6B7280] text-[14px] m-0">
             {isClient
               ? 'Overview of hired freelancers and teams across your posted projects'
               : 'Overview of project teams in which you have been hired'}
@@ -123,83 +119,110 @@ export default function TeamPage() {
       </div>
 
       {loading ? (
-        <div style={{ display:'flex', flexDirection:'column', gap:'20px' }}>
-          {[1,2,3].map(i => <div key={i} className="skeleton" style={{ height:'200px' }} />)}
+        <div className="flex flex-col gap-5">
+          {[1,2,3].map(i => (
+            <div
+              key={i}
+              className="h-[200px] bg-[linear-gradient(90deg,#13141C_25%,#1A1B26_50%,#13141C_75%)] bg-[length:600px_100%] animate-shimmer rounded-[12px]"
+            />
+          ))}
         </div>
       ) : projects.length === 0 ? (
         <Card padding="60px">
-          <div style={{ textAlign:'center' }}>
-            <div style={{ fontSize:'48px', marginBottom:'16px' }}>🤝</div>
-            <h3 style={{ color:'#F9FAFB', margin:'0 0 8px' }}>
+          <div className="text-center">
+            <div className="text-[48px] mb-4">🤝</div>
+            <h3 className="text-[#F9FAFB] m-0 mb-2">
               {isClient ? 'No Active Teams Posted' : 'No Hired Teams Yet'}
             </h3>
-            <p style={{ color:'#6B7280', margin:'0 0 20px', maxWidth:'460px', marginLeft:'auto', marginRight:'auto' }}>
+            <p className="text-[#6B7280] m-0 mb-5 max-w-[460px] mx-auto">
               {isClient
                 ? 'Post a project to start hiring freelancers and creating project teams.'
                 : 'You have not been hired into any project teams yet. Browse open projects and apply to get accepted!'}
             </p>
             {isClient ? (
-              <Link to="/create-project" style={s.linkBtn}>+ Post a Project</Link>
+              <Link to="/create-project" className={linkBtnClass}>+ Post a Project</Link>
             ) : (
-              <Link to="/projects" style={s.linkBtn}>🔍 Find Projects</Link>
+              <Link to="/projects" className={linkBtnClass}>🔍 Find Projects</Link>
             )}
           </div>
         </Card>
       ) : (
-        <div style={{ display:'flex', flexDirection:'column', gap:'20px' }}>
+        <div className="flex flex-col gap-5">
           {projects.map((project, pi) => {
             const teamInfo = teamsData[project.id];
             const members  = teamInfo?.members || [];
             return (
-              <Card key={project.id} padding="24px" className="team-card" style={{ animationDelay:`${pi*0.06}s` }}>
-                {/* Project header */}
-                <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', flexWrap:'wrap', gap:'14px', marginBottom:'20px', paddingBottom:'20px', borderBottom:'1px solid #2D2D3F' }}>
+              <Card
+                key={project.id}
+                padding="24px"
+                className="animate-fade-up-sm"
+                style={{ animationDelay: `${pi * 0.06}s` }}
+              >
+                <div className="flex justify-between items-start flex-wrap gap-3.5 mb-5 pb-5 border-b border-[#2D2D3F]">
                   <div>
-                    <div style={{ display:'flex', gap:'8px', marginBottom:'8px', flexWrap:'wrap' }}>
+                    <div className="flex gap-2 mb-2 flex-wrap">
                       <Badge color={project.projectType === 'TEAM' ? 'purple' : 'blue'}>
                         {project.projectType === 'TEAM' ? '👥 Team Project' : '👤 Individual'}
                       </Badge>
                       <Badge color="green">${project.budget}</Badge>
                       <Badge color={project.status === 'OPEN' ? 'green' : 'gray'}>{project.status}</Badge>
                     </div>
-                    <h3 style={{ fontSize:'18px', fontWeight:700, color:'#F9FAFB', margin:'0 0 4px' }}>{project.title}</h3>
-                    <p style={{ fontSize:'13px', color:'#6B7280', margin:0 }}>{project.category} · {project.requiredSkills}</p>
+                    <h3 className="text-[18px] font-bold text-[#F9FAFB] m-0 mb-1">{project.title}</h3>
+                    <p className="text-[13px] text-[#6B7280] m-0">
+                      {project.category} · {project.requiredSkills}
+                    </p>
                   </div>
 
-                  <div style={{ display:'flex', gap:'8px', flexShrink:0 }}>
-                    <Link to={`/kanban/${project.id}`} style={s.actionBtn}>📌 Task Board</Link>
-                    <Link to={`/chat/${project.id}`} style={{ ...s.actionBtn, background:'rgba(124,58,237,0.12)', color:'#A855F7', borderColor:'rgba(124,58,237,0.25)' }}>💬 Team Chat</Link>
+                  <div className="flex gap-2 shrink-0">
+                    <Link
+                      to={`/kanban/${project.id}`}
+                      className="py-2 px-4 rounded-[8px] bg-[#13141C] text-[#9CA3AF] border border-[#2D2D3F] text-[13px] font-semibold no-underline inline-flex items-center gap-1.5 transition-all duration-200"
+                    >
+                      📌 Task Board
+                    </Link>
+                    <Link
+                      to={`/chat/${project.id}`}
+                      className="py-2 px-4 rounded-[8px] bg-[rgba(124,58,237,0.12)] text-[#A855F7] border border-[rgba(124,58,237,0.25)] text-[13px] font-semibold no-underline inline-flex items-center gap-1.5 transition-all duration-200"
+                    >
+                      💬 Team Chat
+                    </Link>
                   </div>
                 </div>
 
-                {/* Members */}
                 {!teamInfo || members.length === 0 ? (
-                  <div style={s.emptyTeam}>
-                    <span style={{ fontSize:'28px', marginBottom:'8px', display:'block' }}>👥</span>
-                    <p style={{ color:'#6B7280', fontSize:'14px', margin:'0 0 12px' }}>No freelancers hired yet.</p>
+                  <div className="text-center py-7 px-5 bg-[#0D0E15] rounded-[12px] border border-dashed border-[#2D2D3F]">
+                    <span className="text-[28px] mb-2 block">👥</span>
+                    <p className="text-[#6B7280] text-[14px] m-0 mb-3">No freelancers hired yet.</p>
                     {isClient && (
-                      <Link to={`/manage-applicants/${project.id}`} style={s.linkBtn}>View Applicants →</Link>
+                      <Link to={`/manage-applicants/${project.id}`} className={linkBtnClass}>
+                        View Applicants →
+                      </Link>
                     )}
                   </div>
                 ) : (
                   <div>
-                    <p style={{ fontSize:'12px', fontWeight:700, color:'#6B7280', textTransform:'uppercase', letterSpacing:'0.8px', margin:'0 0 14px' }}>
+                    <p className="text-[12px] font-bold text-[#6B7280] uppercase tracking-[0.8px] m-0 mb-3.5">
                       Hired Members · {members.length}
                     </p>
-                    <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(220px,1fr))', gap:'12px' }}>
+                    <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3">
                       {members.map((m, mi) => (
-                        <div key={m.id} className="member-card" style={{ ...s.memberCard, borderColor:'#2D2D3F' }}>
-                          <div style={{ ...s.memberAvatar, background: AVATAR_COLORS[mi % AVATAR_COLORS.length] }}>
+                        <div
+                          key={m.id}
+                          className="flex items-center gap-3 p-3.5 rounded-[12px] bg-[#0D0E15] border border-[#2D2D3F] transition-all duration-200 hover:border-[rgba(124,58,237,0.4)] hover:-translate-y-px"
+                        >
+                          <div className={`w-[42px] h-[42px] rounded-full shrink-0 flex items-center justify-center text-[14px] font-bold text-white ${AVATAR_BG_CLASSES[mi % AVATAR_BG_CLASSES.length]}`}>
                             {getInitials(m.userName)}
                           </div>
-                          <div style={{ overflow:'hidden', flex:1 }}>
-                            <p style={{ fontWeight:700, fontSize:'14px', color:'#F9FAFB', margin:'0 0 2px', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>
+                          <div className="overflow-hidden flex-1">
+                            <p className="font-bold text-[14px] text-[#F9FAFB] m-0 mb-[2px] whitespace-nowrap overflow-hidden text-ellipsis">
                               {m.userName || `Freelancer #${m.userId}`}
                             </p>
-                            <p style={{ fontSize:'11px', color:'#6B7280', margin:'0 0 6px', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>
+                            <p className="text-[11px] text-[#6B7280] m-0 mb-1.5 whitespace-nowrap overflow-hidden text-ellipsis">
                               {m.userEmail || `user${m.userId}@platform.com`}
                             </p>
-                            <Badge color="purple" style={{ fontSize:'10px' }}>{m.role || 'Hired Freelancer'}</Badge>
+                            <Badge color="purple" className="text-[10px]">
+                              {m.role || 'Hired Freelancer'}
+                            </Badge>
                           </div>
                         </div>
                       ))}
@@ -214,37 +237,3 @@ export default function TeamPage() {
     </div>
   );
 }
-
-const s = {
-  linkBtn: {
-    display:'inline-flex', alignItems:'center', gap:'6px',
-    padding:'9px 18px',
-    background:'linear-gradient(135deg, #7C3AED, #6366F1)',
-    color:'#F9FAFB', borderRadius:'10px',
-    fontSize:'13px', fontWeight:700, textDecoration:'none',
-    boxShadow:'0 4px 14px rgba(124,58,237,0.35)',
-  },
-  actionBtn: {
-    padding:'8px 16px', borderRadius:'8px',
-    background:'#13141C', color:'#9CA3AF',
-    border:'1px solid #2D2D3F', fontSize:'13px', fontWeight:600,
-    textDecoration:'none', display:'inline-flex', alignItems:'center', gap:'6px',
-    transition:'all 0.2s',
-  },
-  emptyTeam: {
-    textAlign:'center', padding:'28px 20px',
-    background:'#0D0E15', borderRadius:'12px',
-    border:'1px dashed #2D2D3F',
-  },
-  memberCard: {
-    display:'flex', alignItems:'center', gap:'12px',
-    padding:'14px', borderRadius:'12px',
-    background:'#0D0E15', border:'1px solid',
-    transition:'all 0.2s',
-  },
-  memberAvatar: {
-    width:'42px', height:'42px', borderRadius:'50%', flexShrink:0,
-    display:'flex', alignItems:'center', justifyContent:'center',
-    fontSize:'14px', fontWeight:700, color:'#fff',
-  },
-};

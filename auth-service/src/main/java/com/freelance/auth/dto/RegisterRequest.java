@@ -7,7 +7,7 @@ public class RegisterRequest {
 
     private String firstName;
     private String lastName;
-    private String name; // Backward compatibility fallback
+    private String name;
 
     @Email @NotBlank 
     private String email;

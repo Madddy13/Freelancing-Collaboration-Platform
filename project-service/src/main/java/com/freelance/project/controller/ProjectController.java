@@ -36,13 +36,11 @@ public class ProjectController {
         return ResponseEntity.ok(projectService.getAllOpenProjects());
     }
 
-    // Admin endpoint to get ALL projects (regardless of status)
     @GetMapping("/all")
     public ResponseEntity<List<Project>> getAllProjects() {
         return ResponseEntity.ok(projectService.getAllProjects());
     }
 
-    // Secured "My Projects" endpoint for Clients
     @GetMapping("/my-projects")
     public ResponseEntity<List<Project>> getMyProjects(
             @RequestHeader(value = "X-User-Id", required = false) String headerUserId,
@@ -62,7 +60,6 @@ public class ProjectController {
         return ResponseEntity.ok(projectService.getProjectsByClient(effectiveClientId));
     }
 
-    // Fetch projects where freelancer is hired/accepted
     @GetMapping("/freelancer/{freelancerId}")
     public ResponseEntity<List<Project>> getProjectsByFreelancer(@PathVariable Long freelancerId) {
         return ResponseEntity.ok(projectService.getProjectsByFreelancer(freelancerId));
@@ -102,13 +99,11 @@ public class ProjectController {
         return ResponseEntity.ok(projectService.getApplicationsByFreelancer(freelancerId));
     }
 
-    // ACCEPT application with transactional slot tracking
     @PutMapping("/applications/{applicationId}/accept")
     public ResponseEntity<Application> acceptApplication(@PathVariable Long applicationId) {
         return ResponseEntity.ok(projectService.acceptApplication(applicationId));
     }
 
-    // REJECT application
     @PutMapping("/applications/{applicationId}/reject")
     public ResponseEntity<Application> rejectApplication(@PathVariable Long applicationId) {
         return ResponseEntity.ok(projectService.rejectApplication(applicationId));

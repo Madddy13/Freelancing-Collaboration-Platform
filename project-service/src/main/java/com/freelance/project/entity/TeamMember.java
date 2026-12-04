@@ -17,10 +17,10 @@ public class TeamMember {
     @Column(nullable = false)
     private Long userId;
 
-    private String userName;  // ← Member's Name
-    private String userEmail; // ← Member's Email
+    private String userName;
+    private String userEmail;
 
-    private String role; // e.g. "Hired Freelancer", "Backend Developer"
+    private String role;
     private LocalDateTime joinedAt = LocalDateTime.now();
 
     public TeamMember() {}

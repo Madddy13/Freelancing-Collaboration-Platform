@@ -12,7 +12,6 @@ export default function ManageApplicantsPage() {
   const [unauthorized, setUnauthorized]     = useState(false);
   const [toast, setToast]                   = useState('');
 
-  // Selected Freelancer Profile Modal state
   const [selectedProfile, setSelectedProfile] = useState(null);
   const [certifications, setCertifications]   = useState([]);
   const [loadingProfile, setLoadingProfile]   = useState(false);
@@ -32,7 +31,6 @@ export default function ManageApplicantsPage() {
       ]);
       const proj = projRes.data;
 
-      // Ownership Security Check: Clients can ONLY manage applicants for their OWN projects
       if (isClient && String(proj.clientId) !== String(user.userId)) {
         setUnauthorized(true);
         return;
@@ -42,7 +40,6 @@ export default function ManageApplicantsPage() {
 
       const rawApps = Array.isArray(appsRes.data) ? appsRes.data : [];
 
-      // Enrich each application with real user details from auth-service
       const enrichedApps = await Promise.all(
         rawApps.map(async (app) => {
           if (!app.freelancerId) return app;
@@ -71,7 +68,7 @@ export default function ManageApplicantsPage() {
       );
 
       setApplications(enrichedApps);
-    } catch { /* swallow */ }
+    } catch {}
     finally { setLoading(false); }
   };
 
@@ -134,78 +131,87 @@ export default function ManageApplicantsPage() {
   const statusBadgeColor = (status) =>
     status === 'ACCEPTED' ? 'green' : status === 'REJECTED' ? 'red' : 'yellow';
 
-  const AVATAR_COLORS = ['#7C3AED','#3B82F6','#10B981','#F59E0B','#EC4899','#6366F1'];
+  const AVATAR_BG_CLASSES = [
+    'bg-[#7C3AED]',
+    'bg-[#3B82F6]',
+    'bg-[#10B981]',
+    'bg-[#F59E0B]',
+    'bg-[#EC4899]',
+    'bg-[#6366F1]',
+  ];
+
+  const acceptBtnClass =
+    'flex-1 p-3 rounded-[10px] cursor-pointer bg-[rgba(16,185,129,0.15)] text-[#34D399] text-[14px] font-bold font-sans border border-[rgba(16,185,129,0.3)] transition-all duration-200 no-underline text-center inline-block hover:bg-[rgba(16,185,129,0.2)]';
+  const rejectBtnClass =
+    'flex-1 p-3 rounded-[10px] cursor-pointer bg-[rgba(239,68,68,0.1)] text-[#F87171] text-[14px] font-bold font-sans border border-[rgba(239,68,68,0.25)] transition-all duration-200 hover:bg-[rgba(239,68,68,0.15)]';
+  const sectionLabelClass =
+    'text-[11px] font-bold text-[#6B7280] uppercase tracking-[0.8px] m-0 mb-2 block';
 
   if (unauthorized) {
     return (
-      <div style={{ padding: '40px 0', width: '100%', maxWidth: '800px', margin: '0 auto' }}>
-        <Card padding="60px" style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: '52px', marginBottom: '16px' }}>🔒</div>
-          <h2 style={{ color: '#F9FAFB', margin: '0 0 8px' }}>Access Denied</h2>
-          <p style={{ color: '#9CA3AF', margin: '0 0 24px', lineHeight: 1.6 }}>
+      <div className="py-10 w-full max-w-[800px] mx-auto">
+        <Card padding="60px" className="text-center">
+          <div className="text-[52px] mb-4">🔒</div>
+          <h2 className="text-[#F9FAFB] m-0 mb-2">Access Denied</h2>
+          <p className="text-[#9CA3AF] m-0 mb-6 leading-[1.6]">
             You do not have permission to view applicants for this project. Clients can only access applicant details for projects they posted.
           </p>
-          <Link to="/my-projects" style={s.acceptBtn}>← Back to My Projects</Link>
+          <Link to="/my-projects" className={acceptBtnClass}>← Back to My Projects</Link>
         </Card>
       </div>
     );
   }
 
   return (
-    <div style={{ fontFamily:'Inter, sans-serif', width: '100%' }}>
-      <style>{`
-        @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-        @keyframes shimmer{0%{background-position:-600px 0}100%{background-position:600px 0}}
-        @keyframes slideDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
-        .app-card{animation:fadeUp 0.35s ease both;}
-        .skeleton{background:linear-gradient(90deg,#13141C 25%,#1A1B26 50%,#13141C 75%);background-size:600px 100%;animation:shimmer 1.5s infinite;border-radius:12px;}
-        .toast-n{animation:slideDown 0.3s ease both;}
-        .accept-btn:hover{background:rgba(16,185,129,0.2) !important;}
-        .reject-btn:hover{background:rgba(239,68,68,0.15) !important;}
-        .profile-btn:hover{background:rgba(124,58,237,0.2) !important;border-color:#7C3AED !important;color:#A855F7 !important;}
-        .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.8);backdrop-filter:blur(6px);z-index:9990;display:flex;align-items:center;justify-content:center;padding:20px;}
-        .modal-box{background:#13141C;border:1px solid #2D2D3F;border-radius:24px;width:100%;max-width:680px;max-height:90vh;overflow-y:auto;padding:32px;box-shadow:0 20px 60px rgba(0,0,0,0.6);animation:fadeUp 0.3s ease both;}
-      `}</style>
-
-      {/* Toast */}
+    <div className="font-sans w-full">
       {toast && (
-        <div className="toast-n" style={s.toast}>{toast}</div>
+        <div className="animate-slide-down fixed top-20 right-6 z-[9999] bg-[#1A1B26] border border-[#2D2D3F] text-[#F9FAFB] py-3.5 px-[22px] rounded-[12px] text-[14px] font-semibold shadow-[0_8px_32px_rgba(0,0,0,0.5)]">
+          {toast}
+        </div>
       )}
 
-      {/* Header */}
-      <div style={{ marginBottom:'24px' }} className="page-fade">
-        <h1 style={s.pageTitle}>Manage Applicants</h1>
-        <div style={{ display:'flex', alignItems:'center', gap:'10px', marginTop:'6px' }}>
+      <div className="mb-6 page-fade">
+        <h1 className="text-[24px] font-extrabold text-[#F9FAFB] m-0 tracking-[-0.3px]">
+          Manage Applicants
+        </h1>
+        <div className="flex items-center gap-2.5 mt-1.5">
           {project && (
             <>
               <Badge color={project.projectType === 'TEAM' ? 'purple' : 'blue'}>
                 {project.projectType === 'TEAM' ? '👥 Team Project' : '👤 Individual'}
               </Badge>
-              <span style={{ color:'#6B7280', fontSize:'14px' }}>{project.title}</span>
+              <span className="text-[#6B7280] text-[14px]">{project.title}</span>
             </>
           )}
           <Badge color="gray">{applications.length} applicant{applications.length !== 1 ? 's' : ''}</Badge>
         </div>
       </div>
 
-      {/* Team Capacity (TEAM projects) */}
       {project?.projectType === 'TEAM' && project.roleRequirements?.length > 0 && (
-        <Card padding="20px" style={{ marginBottom:'20px' }} className="page-fade-2">
-          <p style={s.sectionLabel}>Team Capacity Overview</p>
-          <div style={{ display:'flex', flexWrap:'wrap', gap:'12px' }}>
+        <Card padding="20px" className="mb-5 page-fade-2">
+          <p className={sectionLabelClass}>Team Capacity Overview</p>
+          <div className="flex flex-wrap gap-3">
             {project.roleRequirements.map(role => {
               const pct = Math.round((role.filledSlots / role.totalSlots) * 100);
               const full = role.filledSlots >= role.totalSlots;
               return (
-                <div key={role.id} style={s.roleCapCard}>
-                  <div style={{ display:'flex', justifyContent:'space-between', marginBottom:'8px' }}>
-                    <span style={{ fontWeight:700, fontSize:'13px', color:'#F9FAFB' }}>{role.roleName}</span>
+                <div
+                  key={role.id}
+                  className="bg-[#0D0E15] border border-[#2D2D3F] rounded-[10px] p-3.5 min-w-[160px] flex-1"
+                >
+                  <div className="flex justify-between mb-2">
+                    <span className="font-bold text-[13px] text-[#F9FAFB]">{role.roleName}</span>
                     <Badge color={full ? 'red' : 'green'}>{role.filledSlots}/{role.totalSlots}</Badge>
                   </div>
-                  <div style={s.progressBar}>
-                    <div style={{ ...s.progressFill, width:`${pct}%`, background: full ? '#EF4444' : '#10B981' }} />
+                  <div className="h-1.5 rounded-[4px] bg-[#2D2D3F] overflow-hidden">
+                    <div
+                      className={`h-full rounded-[4px] transition-[width] duration-400 ease-in-out ${
+                        full ? 'bg-[#EF4444]' : 'bg-[#10B981]'
+                      }`}
+                      style={{ width: `${pct}%` }}
+                    />
                   </div>
-                  <span style={{ fontSize:'11px', color:'#6B7280', marginTop:'4px', display:'block' }}>
+                  <span className="text-[11px] text-[#6B7280] mt-1 block">
                     {full ? 'Fully Staffed' : `${role.totalSlots - role.filledSlots} spot${role.totalSlots - role.filledSlots !== 1 ? 's' : ''} open`}
                   </span>
                 </div>
@@ -215,99 +221,96 @@ export default function ManageApplicantsPage() {
         </Card>
       )}
 
-      {/* Applications Grid */}
       {loading ? (
-        <div style={s.grid}>
-          {[1,2,3,4].map(i => <div key={i} className="skeleton" style={{ height:'200px' }} />)}
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4">
+          {[1,2,3,4].map(i => (
+            <div
+              key={i}
+              className="h-[200px] bg-[linear-gradient(90deg,#13141C_25%,#1A1B26_50%,#13141C_75%)] bg-[length:600px_100%] animate-shimmer rounded-[12px]"
+            />
+          ))}
         </div>
       ) : applications.length === 0 ? (
         <Card padding="60px">
-          <div style={{ textAlign:'center' }}>
-            <div style={{ fontSize:'48px', marginBottom:'16px' }}>📭</div>
-            <h3 style={{ color:'#F9FAFB', margin:'0 0 8px' }}>No Applications Yet</h3>
-            <p style={{ color:'#6B7280', margin:0 }}>Applications submitted for this project will appear here.</p>
+          <div className="text-center">
+            <div className="text-[48px] mb-4">📭</div>
+            <h3 className="text-[#F9FAFB] m-0 mb-2">No Applications Yet</h3>
+            <p className="text-[#6B7280] m-0">Applications submitted for this project will appear here.</p>
           </div>
         </Card>
       ) : (
-        <div style={s.grid} className="page-fade-3">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4 page-fade-3">
           {applications.map((app, i) => {
             const displayName = app.freelancerName || `Freelancer #${app.freelancerId}`;
             const roleName    = getRoleName(app.projectRoleId);
-            const avatarBg    = AVATAR_COLORS[i % AVATAR_COLORS.length];
+            const avatarBgClass = AVATAR_BG_CLASSES[i % AVATAR_BG_CLASSES.length];
 
             return (
-              <div key={app.id} className="app-card" style={{ animationDelay:`${i*0.05}s` }}>
+              <div
+                key={app.id}
+                className="animate-fade-up-sm"
+                style={{ animationDelay: `${i * 0.05}s` }}
+              >
                 <Card padding="22px" glow={app.status === 'PENDING'}>
-                  {/* App header */}
-                  <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:'14px' }}>
-                    <div style={{ display:'flex', alignItems:'center', gap:'12px' }}>
+                  <div className="flex justify-between items-start mb-3.5">
+                    <div className="flex items-center gap-3">
                       {app.avatarUrl ? (
                         <img
                           src={`${process.env.REACT_APP_API_BASE || 'http://localhost:8080'}${app.avatarUrl}`}
                           alt={displayName}
-                          style={{ width:'42px', height:'42px', borderRadius:'50%', objectFit:'cover', border:'2px solid #7C3AED' }}
+                          className="w-[42px] h-[42px] rounded-full object-cover border-2 border-[#7C3AED]"
                         />
                       ) : (
-                        <div style={{ ...s.freelancerAvatar, background: avatarBg }}>
+                        <div className={`w-[42px] h-[42px] rounded-full shrink-0 flex items-center justify-center text-[14px] font-bold text-white ${avatarBgClass}`}>
                           {getInitials(displayName)}
                         </div>
                       )}
                       <div>
-                        <p style={{ fontWeight:700, fontSize:'15px', color:'#F9FAFB', margin:0 }}>
+                        <p className="font-bold text-[15px] text-[#F9FAFB] m-0">
                           {displayName}
                         </p>
                         {app.freelancerEmail && (
-                          <p style={{ fontSize:'12px', color:'#6B7280', margin:'2px 0 0' }}>{app.freelancerEmail}</p>
+                          <p className="text-[12px] text-[#6B7280] mt-[2px] mb-0">{app.freelancerEmail}</p>
                         )}
                         {roleName && (
-                          <p style={{ fontSize:'11px', color:'#A855F7', margin:'2px 0 0', fontWeight:600 }}>Applied for: {roleName}</p>
+                          <p className="text-[11px] text-[#A855F7] mt-[2px] mb-0 font-semibold">
+                            Applied for: {roleName}
+                          </p>
                         )}
                       </div>
                     </div>
                     <Badge color={statusBadgeColor(app.status)}>{app.status}</Badge>
                   </div>
 
-                  {/* Bid */}
-                  <div style={s.bidBox}>
-                    <span style={{ fontSize:'12px', color:'#6B7280', textTransform:'uppercase', letterSpacing:'0.5px' }}>Bid Amount</span>
-                    <span style={{ fontSize:'20px', fontWeight:800, color:'#34D399' }}>₹{app.bidAmount}</span>
+                  <div className="flex justify-between items-center bg-[rgba(52,211,153,0.08)] border border-[rgba(52,211,153,0.2)] rounded-[10px] py-3 px-4">
+                    <span className="text-[12px] text-[#6B7280] uppercase tracking-[0.5px]">Bid Amount</span>
+                    <span className="text-[20px] font-extrabold text-[#34D399]">₹{app.bidAmount}</span>
                   </div>
 
-                  {/* Cover letter */}
-                  <div style={{ marginTop:'14px', marginBottom:'16px' }}>
-                    <p style={{ fontSize:'11px', color:'#6B7280', textTransform:'uppercase', letterSpacing:'0.5px', margin:'0 0 6px' }}>Cover Letter</p>
-                    <p style={{ fontSize:'13px', color:'#9CA3AF', lineHeight:1.6, margin:0, display:'-webkit-box', WebkitLineClamp:3, WebkitBoxOrient:'vertical', overflow:'hidden' }}>
+                  <div className="mt-3.5 mb-4">
+                    <p className="text-[11px] text-[#6B7280] uppercase tracking-[0.5px] m-0 mb-1.5">
+                      Cover Letter
+                    </p>
+                    <p className="text-[13px] text-[#9CA3AF] leading-[1.6] m-0 line-clamp-3">
                       {app.coverLetter || 'No cover letter provided.'}
                     </p>
                   </div>
 
-                  {/* View Full Profile CTA */}
                   <button
-                    className="profile-btn"
                     onClick={() => openFreelancerProfile(app)}
-                    style={{
-                      width:'100%', padding:'8px', borderRadius:'8px',
-                      background:'#0D0E15', color:'#9CA3AF', border:'1px solid #2D2D3F',
-                      fontSize:'12px', fontWeight:600, cursor:'pointer', marginBottom:'12px',
-                      transition:'all 0.2s', fontFamily:'Inter, sans-serif', display:'flex', alignItems:'center', justifyContent:'center', gap:'6px',
-                    }}
+                    className="w-full p-2 rounded-[8px] bg-[#0D0E15] text-[#9CA3AF] border border-[#2D2D3F] text-[12px] font-semibold cursor-pointer mb-3 transition-all duration-200 font-sans flex items-center justify-center gap-1.5 hover:bg-[rgba(124,58,237,0.2)] hover:border-[#7C3AED] hover:text-[#A855F7]"
                   >
                     👁️ View Full Profile & Certifications
                   </button>
 
-                  {/* Accept / Reject Actions */}
                   {app.status === 'PENDING' && (
-                    <div style={{ display:'flex', gap:'8px', paddingTop:'14px', borderTop:'1px solid #2D2D3F' }}>
-                      <button
-                        className="accept-btn"
-                        onClick={() => handleAccept(app.id)}
-                        style={s.acceptBtn}
-                      >✓ Accept & Hire</button>
-                      <button
-                        className="reject-btn"
-                        onClick={() => handleReject(app.id)}
-                        style={s.rejectBtn}
-                      >✕ Reject</button>
+                    <div className="flex gap-2 pt-3.5 border-t border-[#2D2D3F]">
+                      <button onClick={() => handleAccept(app.id)} className={acceptBtnClass}>
+                        ✓ Accept & Hire
+                      </button>
+                      <button onClick={() => handleReject(app.id)} className={rejectBtnClass}>
+                        ✕ Reject
+                      </button>
                     </div>
                   )}
                 </Card>
@@ -317,54 +320,60 @@ export default function ManageApplicantsPage() {
         </div>
       )}
 
-      {/* ── FREELANCER PROFILE & CERTIFICATIONS MODAL ── */}
       {selectedProfile && (
-        <div className="modal-overlay" onClick={() => setSelectedProfile(null)}>
-          <div className="modal-box" onClick={e => e.stopPropagation()}>
-            <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:'20px', paddingBottom:'16px', borderBottom:'1px solid #2D2D3F' }}>
-              <div style={{ display:'flex', alignItems:'center', gap:'16px' }}>
+        <div
+          className="fixed inset-0 bg-black/80 backdrop-blur-[6px] z-[9990] flex items-center justify-center p-5"
+          onClick={() => setSelectedProfile(null)}
+        >
+          <div
+            className="animate-fade-up-modal bg-[#13141C] border border-[#2D2D3F] rounded-[24px] w-full max-w-[680px] max-h-[90vh] overflow-y-auto p-8 shadow-[0_20px_60px_rgba(0,0,0,0.6)]"
+            onClick={e => e.stopPropagation()}
+          >
+            <div className="flex justify-between items-start mb-5 pb-4 border-b border-[#2D2D3F]">
+              <div className="flex items-center gap-4">
                 {selectedProfile.avatarUrl ? (
                   <img
                     src={`${process.env.REACT_APP_API_BASE || 'http://localhost:8080'}${selectedProfile.avatarUrl}`}
                     alt="Avatar"
-                    style={{ width:'64px', height:'64px', borderRadius:'50%', objectFit:'cover', border:'3px solid #7C3AED' }}
+                    className="w-16 h-16 rounded-full object-cover border-[3px] border-[#7C3AED]"
                   />
                 ) : (
-                  <div style={{ width:'64px', height:'64px', borderRadius:'50%', background:'linear-gradient(135deg, #7C3AED, #6366F1)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'22px', fontWeight:800, color:'#fff' }}>
+                  <div className="w-16 h-16 rounded-full bg-[linear-gradient(135deg,#7C3AED,#6366F1)] flex items-center justify-center text-[22px] font-extrabold text-white">
                     {getInitials(selectedProfile.freelancerName)}
                   </div>
                 )}
                 <div>
-                  <h3 style={{ fontSize:'20px', fontWeight:800, color:'#F9FAFB', margin:'0 0 4px' }}>
+                  <h3 className="text-[20px] font-extrabold text-[#F9FAFB] m-0 mb-1">
                     {selectedProfile.freelancerName}
                   </h3>
-                  <p style={{ color:'#6B7280', fontSize:'13px', margin:'0 0 6px' }}>{selectedProfile.freelancerEmail}</p>
+                  <p className="text-[#6B7280] text-[13px] m-0 mb-1.5">{selectedProfile.freelancerEmail}</p>
                   <Badge color="purple">{selectedProfile.role || 'Freelancer'}</Badge>
                 </div>
               </div>
               <button
                 onClick={() => setSelectedProfile(null)}
-                style={{ background:'#1A1B26', border:'1px solid #2D2D3F', color:'#9CA3AF', borderRadius:'8px', width:'32px', height:'32px', cursor:'pointer', fontSize:'16px', fontWeight:700 }}
+                className="bg-[#1A1B26] border border-[#2D2D3F] text-[#9CA3AF] rounded-[8px] w-8 h-8 cursor-pointer text-[16px] font-bold"
               >✕</button>
             </div>
 
-            {/* Bio */}
             {selectedProfile.bio && (
-              <div style={{ marginBottom:'20px' }}>
-                <label style={s.sectionLabel}>Overview / Bio</label>
-                <p style={{ fontSize:'14px', color:'#D1D5DB', lineHeight:1.6, margin:0, background:'#0D0E15', padding:'14px', borderRadius:'12px', border:'1px solid #2D2D3F' }}>
+              <div className="mb-5">
+                <label className={sectionLabelClass}>Overview / Bio</label>
+                <p className="text-[14px] text-[#D1D5DB] leading-[1.6] m-0 bg-[#0D0E15] p-3.5 rounded-[12px] border border-[#2D2D3F]">
                   {selectedProfile.bio}
                 </p>
               </div>
             )}
 
-            {/* Skills */}
             {selectedProfile.skills && (
-              <div style={{ marginBottom:'20px' }}>
-                <label style={s.sectionLabel}>Skills & Expertise</label>
-                <div style={{ display:'flex', flexWrap:'wrap', gap:'8px' }}>
+              <div className="mb-5">
+                <label className={sectionLabelClass}>Skills & Expertise</label>
+                <div className="flex flex-wrap gap-2">
                   {selectedProfile.skills.split(',').map((skill, idx) => (
-                    <span key={idx} style={{ background:'rgba(124,58,237,0.15)', color:'#A855F7', border:'1px solid rgba(124,58,237,0.3)', padding:'4px 12px', borderRadius:'20px', fontSize:'12px', fontWeight:700 }}>
+                    <span
+                      key={idx}
+                      className="bg-[rgba(124,58,237,0.15)] text-[#A855F7] border border-[rgba(124,58,237,0.3)] py-1 px-3 rounded-[20px] text-[12px] font-bold"
+                    >
                       ⚡ {skill.trim()}
                     </span>
                   ))}
@@ -372,48 +381,63 @@ export default function ManageApplicantsPage() {
               </div>
             )}
 
-            {/* Rate & Portfolio */}
-            <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'14px', marginBottom:'24px', background:'#0D0E15', padding:'16px', borderRadius:'12px', border:'1px solid #2D2D3F' }}>
+            <div className="grid grid-cols-2 gap-3.5 mb-6 bg-[#0D0E15] p-4 rounded-[12px] border border-[#2D2D3F]">
               <div>
-                <label style={{ fontSize:'11px', color:'#6B7280', fontWeight:700, textTransform:'uppercase', display:'block', marginBottom:'4px' }}>Hourly Rate</label>
-                <span style={{ fontSize:'16px', fontWeight:800, color:'#34D399' }}>
+                <label className="text-[11px] text-[#6B7280] font-bold uppercase block mb-1">
+                  Hourly Rate
+                </label>
+                <span className="text-[16px] font-extrabold text-[#34D399]">
                   {selectedProfile.hourlyRate ? `₹${selectedProfile.hourlyRate}/hr` : 'Negotiable'}
                 </span>
               </div>
               <div>
-                <label style={{ fontSize:'11px', color:'#6B7280', fontWeight:700, textTransform:'uppercase', display:'block', marginBottom:'4px' }}>Portfolio</label>
+                <label className="text-[11px] text-[#6B7280] font-bold uppercase block mb-1">
+                  Portfolio
+                </label>
                 {selectedProfile.portfolioUrl ? (
-                  <a href={selectedProfile.portfolioUrl} target="_blank" rel="noreferrer" style={{ fontSize:'13px', color:'#60A5FA', fontWeight:600 }}>
+                  <a href={selectedProfile.portfolioUrl} target="_blank" rel="noreferrer" className="text-[13px] text-[#60A5FA] font-semibold">
                     🔗 View Portfolio
                   </a>
-                ) : <span style={{ color:'#6B7280', fontSize:'13px' }}>—</span>}
+                ) : <span className="text-[#6B7280] text-[13px]">—</span>}
               </div>
             </div>
 
-            {/* Verified Certifications List & PDFs */}
-            <div style={{ marginBottom:'24px' }}>
-              <label style={s.sectionLabel}>Verified Certifications ({certifications.length})</label>
+            <div className="mb-6">
+              <label className={sectionLabelClass}>Verified Certifications ({certifications.length})</label>
               {certifications.length === 0 ? (
-                <div style={{ textAlign:'center', padding:'20px', background:'#0D0E15', borderRadius:'12px', border:'1px dashed #2D2D3F', color:'#6B7280', fontSize:'13px' }}>
+                <div className="text-center p-5 bg-[#0D0E15] rounded-[12px] border border-dashed border-[#2D2D3F] text-[#6B7280] text-[13px]">
                   No certifications uploaded yet.
                 </div>
               ) : (
-                <div style={{ display:'flex', flexDirection:'column', gap:'10px' }}>
+                <div className="flex flex-col gap-2.5">
                   {certifications.map(cert => (
-                    <div key={cert.id} style={{ display:'flex', justifyContent:'space-between', alignItems:'center', padding:'12px 16px', background:'#0D0E15', border:'1px solid #2D2D3F', borderRadius:'10px' }}>
+                    <div
+                      key={cert.id}
+                      className="flex justify-between items-center py-3 px-4 bg-[#0D0E15] border border-[#2D2D3F] rounded-[10px]"
+                    >
                       <div>
-                        <h5 style={{ margin:'0 0 2px', color:'#F9FAFB', fontSize:'14px', fontWeight:700 }}>{cert.title}</h5>
-                        <p style={{ margin:0, color:'#A855F7', fontSize:'12px', fontWeight:600 }}>{cert.organization}</p>
+                        <h5 className="m-0 mb-[2px] text-[#F9FAFB] text-[14px] font-bold">{cert.title}</h5>
+                        <p className="m-0 text-[#A855F7] text-[12px] font-semibold">{cert.organization}</p>
                       </div>
 
-                      <div style={{ display:'flex', gap:'8px' }}>
+                      <div className="flex gap-2">
                         {cert.credentialUrl && (
-                          <a href={cert.credentialUrl} target="_blank" rel="noreferrer" style={{ padding:'5px 10px', background:'#1A1B26', color:'#60A5FA', border:'1px solid #2D2D3F', borderRadius:'6px', fontSize:'11px', fontWeight:600, textDecoration:'none' }}>
+                          <a
+                            href={cert.credentialUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="py-[5px] px-2.5 bg-[#1A1B26] text-[#60A5FA] border border-[#2D2D3F] rounded-[6px] text-[11px] font-semibold no-underline"
+                          >
                             🔗 Credential
                           </a>
                         )}
                         {cert.certificatePdfUrl && (
-                          <a href={`${process.env.REACT_APP_API_BASE || 'http://localhost:8080'}${cert.certificatePdfUrl}`} target="_blank" rel="noreferrer" style={{ padding:'5px 12px', background:'rgba(52,211,153,0.15)', color:'#34D399', border:'1px solid rgba(52,211,153,0.3)', borderRadius:'6px', fontSize:'12px', fontWeight:700, textDecoration:'none' }}>
+                          <a
+                            href={`${process.env.REACT_APP_API_BASE || 'http://localhost:8080'}${cert.certificatePdfUrl}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="py-[5px] px-3 bg-[rgba(52,211,153,0.15)] text-[#34D399] border border-[rgba(52,211,153,0.3)] rounded-[6px] text-[12px] font-bold no-underline"
+                          >
                             📄 View PDF
                           </a>
                         )}
@@ -424,11 +448,14 @@ export default function ManageApplicantsPage() {
               )}
             </div>
 
-            {/* Modal Actions */}
             {selectedProfile.status === 'PENDING' && (
-              <div style={{ display:'flex', gap:'12px', paddingTop:'16px', borderTop:'1px solid #2D2D3F' }}>
-                <button onClick={() => handleAccept(selectedProfile.id)} style={s.acceptBtn}>✓ Accept & Hire Freelancer</button>
-                <button onClick={() => handleReject(selectedProfile.id)} style={s.rejectBtn}>✕ Reject Application</button>
+              <div className="flex gap-3 pt-4 border-t border-[#2D2D3F]">
+                <button onClick={() => handleAccept(selectedProfile.id)} className={acceptBtnClass}>
+                  ✓ Accept & Hire Freelancer
+                </button>
+                <button onClick={() => handleReject(selectedProfile.id)} className={rejectBtnClass}>
+                  ✕ Reject Application
+                </button>
               </div>
             )}
           </div>
@@ -437,35 +464,3 @@ export default function ManageApplicantsPage() {
     </div>
   );
 }
-
-const s = {
-  pageTitle: { fontSize:'24px', fontWeight:800, color:'#F9FAFB', margin:0, letterSpacing:'-0.3px' },
-  sectionLabel: { fontSize:'11px', fontWeight:700, color:'#6B7280', textTransform:'uppercase', letterSpacing:'0.8px', margin:'0 0 8px', display:'block' },
-  toast: { position:'fixed', top:'80px', right:'24px', zIndex:9999, background:'#1A1B26', border:'1px solid #2D2D3F', color:'#F9FAFB', padding:'14px 22px', borderRadius:'12px', fontSize:'14px', fontWeight:600, boxShadow:'0 8px 32px rgba(0,0,0,0.5)' },
-  grid: { display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(300px,1fr))', gap:'16px' },
-  roleCapCard: { background:'#0D0E15', border:'1px solid #2D2D3F', borderRadius:'10px', padding:'14px', minWidth:'160px', flex:'1' },
-  progressBar: { height:'6px', borderRadius:'4px', background:'#2D2D3F', overflow:'hidden' },
-  progressFill: { height:'100%', borderRadius:'4px', transition:'width 0.4s ease' },
-  freelancerAvatar: {
-    width:'42px', height:'42px', borderRadius:'50%', flexShrink:0,
-    display:'flex', alignItems:'center', justifyContent:'center',
-    fontSize:'14px', fontWeight:700, color:'#fff',
-  },
-  bidBox: {
-    display:'flex', justifyContent:'space-between', alignItems:'center',
-    background:'rgba(52,211,153,0.08)', border:'1px solid rgba(52,211,153,0.2)',
-    borderRadius:'10px', padding:'12px 16px',
-  },
-  acceptBtn: {
-    flex:1, padding:'12px', borderRadius:'10px', border:'none', cursor:'pointer',
-    background:'rgba(16,185,129,0.15)', color:'#34D399',
-    fontSize:'14px', fontWeight:700, fontFamily:'Inter, sans-serif',
-    border:'1px solid rgba(16,185,129,0.3)', transition:'all 0.2s', textDecoration:'none', textAlign:'center', display:'inline-block',
-  },
-  rejectBtn: {
-    flex:1, padding:'12px', borderRadius:'10px', border:'none', cursor:'pointer',
-    background:'rgba(239,68,68,0.1)', color:'#F87171',
-    fontSize:'14px', fontWeight:700, fontFamily:'Inter, sans-serif',
-    border:'1px solid rgba(239,68,68,0.25)', transition:'all 0.2s',
-  },
-};

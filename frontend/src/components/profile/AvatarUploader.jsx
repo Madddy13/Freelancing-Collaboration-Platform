@@ -1,6 +1,3 @@
-// src/components/profile/AvatarUploader.jsx
-// Drag-drop avatar uploader with live preview.
-
 import React, { useState, useRef } from 'react';
 import API from '../../api/axiosInstance';
 
@@ -38,16 +35,12 @@ export default function AvatarUploader({ userId, onUpload }) {
   };
 
   return (
-    <div style={{
-      background: '#fff', borderRadius: '16px', padding: '24px',
-      boxShadow: '0 1px 3px rgba(0,0,0,0.07)', marginBottom: '24px',
-    }}>
-      <h5 style={{ fontSize: '15px', fontWeight: 700, margin: '0 0 4px' }}>Profile Photo</h5>
-      <p style={{ color: '#64748b', fontSize: '13px', margin: '0 0 16px' }}>
+    <div className="bg-white rounded-[16px] p-6 shadow-[0_1px_3px_rgba(0,0,0,0.07)] mb-6">
+      <h5 className="text-[15px] font-bold m-0 mb-1">Profile Photo</h5>
+      <p className="text-[#64748b] text-[13px] m-0 mb-4">
         Upload a new avatar. JPG, PNG or WebP, max 3MB.
       </p>
 
-      {/* Drop Zone */}
       <div
         onDragOver={e => { e.preventDefault(); setDragging(true); }}
         onDragLeave={() => setDragging(false)}
@@ -57,38 +50,33 @@ export default function AvatarUploader({ userId, onUpload }) {
           handleFile(file);
         }}
         onClick={() => inputRef.current.click()}
-        style={{
-          border: `2px dashed ${dragging ? '#6366f1' : '#e2e8f0'}`,
-          borderRadius: '12px',
-          padding: '32px 20px',
-          textAlign: 'center',
-          cursor: 'pointer',
-          background: dragging ? '#eef2ff' : '#f8fafc',
-          transition: 'all 0.2s ease',
-          position: 'relative',
-        }}
+        className={`border-2 border-dashed rounded-[12px] py-8 px-5 text-center cursor-pointer transition-all duration-200 relative ${
+          dragging ? 'border-[#6366f1] bg-[#eef2ff]' : 'border-[#e2e8f0] bg-[#f8fafc]'
+        }`}
       >
         {preview ? (
-          <img src={preview} alt="Preview"
-            style={{ width: '80px', height: '80px', borderRadius: '50%', objectFit: 'cover', marginBottom: '12px' }}
+          <img
+            src={preview}
+            alt="Preview"
+            className="w-20 h-20 rounded-full object-cover mb-3"
           />
         ) : (
-          <div style={{ fontSize: '36px', marginBottom: '12px' }}>🖼️</div>
+          <div className="text-[36px] mb-3">🖼️</div>
         )}
-        <p style={{ margin: 0, fontSize: '13px', color: '#64748b' }}>
+        <p className="m-0 text-[13px] text-[#64748b]">
           {uploading ? 'Uploading...' : 'Drag & drop or click to select image'}
         </p>
         <input
           ref={inputRef}
           type="file"
           accept="image/*"
-          style={{ display: 'none' }}
+          className="hidden"
           onChange={e => handleFile(e.target.files[0])}
         />
       </div>
 
       {error && (
-        <p style={{ color: '#ef4444', fontSize: '12px', marginTop: '8px' }}>{error}</p>
+        <p className="text-[#ef4444] text-[12px] mt-2">{error}</p>
       )}
     </div>
   );

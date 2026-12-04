@@ -43,92 +43,87 @@ export default function AdminUsersPage() {
   };
 
   return (
-    <div style={{ padding: '24px', color: '#F9FAFB' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+    <div className="p-6 text-[#F9FAFB]">
+      <div className="flex justify-between items-center mb-6">
         <div>
-          <h2 style={{ margin: 0 }}>Manage Users</h2>
-          <p style={{ color: '#9CA3AF', margin: '4px 0 0 0', fontSize: '14px' }}>
+          <h2 className="m-0">Manage Users</h2>
+          <p className="text-[#9CA3AF] mt-1 mb-0 text-[14px]">
             View, suspend, or permanently remove clients and freelancers
           </p>
         </div>
-        <div style={{ fontSize: '14px', color: '#9CA3AF', background: '#13141C', padding: '6px 14px', borderRadius: '8px', border: '1px solid #2D2D3F' }}>
-          Total Users: <strong style={{ color: '#7C3AED' }}>{users.length}</strong>
+        <div className="text-[14px] text-[#9CA3AF] bg-[#13141C] py-1.5 px-3.5 rounded-[8px] border border-[#2D2D3F]">
+          Total Users: <strong className="text-[#7C3AED]">{users.length}</strong>
         </div>
       </div>
 
       {loading ? (
-        <div style={{ color: '#9CA3AF', padding: '20px 0' }}>Loading users...</div>
+        <div className="text-[#9CA3AF] py-5">Loading users...</div>
       ) : users.length === 0 ? (
-        <div style={{ padding: '40px', textAlign: 'center', background: '#13141C', borderRadius: '12px', color: '#9CA3AF' }}>
+        <div className="p-10 text-center bg-[#13141C] rounded-[12px] text-[#9CA3AF]">
           No registered users found.
         </div>
       ) : (
-        <div style={{ overflowX: 'auto', background: '#13141C', borderRadius: '12px', border: '1px solid #2D2D3F' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+        <div className="overflow-x-auto bg-[#13141C] rounded-[12px] border border-[#2D2D3F]">
+          <table className="w-full border-collapse text-left">
             <thead>
-              <tr style={{ borderBottom: '1px solid #2D2D3F', background: '#0D0E15', color: '#9CA3AF', fontSize: '13px' }}>
-                <th style={{ padding: '14px 16px' }}>Name</th>
-                <th style={{ padding: '14px 16px' }}>Email</th>
-                <th style={{ padding: '14px 16px' }}>Role</th>
-                <th style={{ padding: '14px 16px' }}>Status</th>
-                <th style={{ padding: '14px 16px', textAlign: 'right' }}>Actions</th>
+              <tr className="border-b border-[#2D2D3F] bg-[#0D0E15] text-[#9CA3AF] text-[13px]">
+                <th className="py-3.5 px-4">Name</th>
+                <th className="py-3.5 px-4">Email</th>
+                <th className="py-3.5 px-4">Role</th>
+                <th className="py-3.5 px-4">Status</th>
+                <th className="py-3.5 px-4 text-right">Actions</th>
               </tr>
             </thead>
             <tbody>
               {users.map(u => {
-                const name = u.firstName 
-                  ? `${u.firstName} ${u.lastName || ''}`.trim() 
+                const name = u.firstName
+                  ? `${u.firstName} ${u.lastName || ''}`.trim()
                   : (u.name || u.email?.split('@')[0] || 'User');
                 const roleLabel = u.role === 'ROLE_CLIENT' ? 'Client' : 'Freelancer';
-                const roleBg = u.role === 'ROLE_CLIENT' ? 'rgba(16,185,129,0.15)' : 'rgba(124,58,237,0.15)';
-                const roleColor = u.role === 'ROLE_CLIENT' ? '#10B981' : '#A855F7';
+                const roleBadgeClass =
+                  u.role === 'ROLE_CLIENT'
+                    ? 'bg-[rgba(16,185,129,0.15)] text-[#10B981]'
+                    : 'bg-[rgba(124,58,237,0.15)] text-[#A855F7]';
 
                 return (
-                  <tr key={u.id} style={{ borderBottom: '1px solid #1A1B26' }}>
-                    <td style={{ padding: '14px 16px', fontWeight: '600', color: '#F9FAFB' }}>
+                  <tr key={u.id} className="border-b border-[#1A1B26]">
+                    <td className="py-3.5 px-4 font-semibold text-[#F9FAFB]">
                       {name}
                     </td>
-                    <td style={{ padding: '14px 16px', color: '#9CA3AF', fontSize: '14px' }}>
+                    <td className="py-3.5 px-4 text-[#9CA3AF] text-[14px]">
                       {u.email}
                     </td>
-                    <td style={{ padding: '14px 16px' }}>
-                      <span style={{
-                        padding: '4px 10px', borderRadius: '12px', fontSize: '12px', fontWeight: '600',
-                        background: roleBg, color: roleColor
-                      }}>
+                    <td className="py-3.5 px-4">
+                      <span className={`py-1 px-2.5 rounded-[12px] text-[12px] font-semibold ${roleBadgeClass}`}>
                         {roleLabel}
                       </span>
                     </td>
-                    <td style={{ padding: '14px 16px' }}>
-                      <span style={{
-                        padding: '4px 10px', borderRadius: '12px', fontSize: '12px', fontWeight: '600',
-                        background: u.status === 'SUSPENDED' ? 'rgba(239,68,68,0.15)' : 'rgba(16,185,129,0.15)',
-                        color: u.status === 'SUSPENDED' ? '#F87171' : '#10B981'
-                      }}>
+                    <td className="py-3.5 px-4">
+                      <span
+                        className={`py-1 px-2.5 rounded-[12px] text-[12px] font-semibold ${
+                          u.status === 'SUSPENDED'
+                            ? 'bg-[rgba(239,68,68,0.15)] text-[#F87171]'
+                            : 'bg-[rgba(16,185,129,0.15)] text-[#10B981]'
+                        }`}
+                      >
                         {u.status || 'ACTIVE'}
                       </span>
                     </td>
-                    <td style={{ padding: '14px 16px', textAlign: 'right' }}>
-                      <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
+                    <td className="py-3.5 px-4 text-right">
+                      <div className="flex gap-2 justify-end">
                         <button
                           onClick={() => toggleUserStatus(u.id, u.status || 'ACTIVE')}
-                          style={{
-                            padding: '6px 12px', borderRadius: '6px', border: '1px solid #374151',
-                            background: u.status === 'SUSPENDED' ? 'rgba(16,185,129,0.2)' : 'rgba(245,158,11,0.2)',
-                            color: u.status === 'SUSPENDED' ? '#10B981' : '#F59E0B',
-                            cursor: 'pointer', fontSize: '12px', fontWeight: '600'
-                          }}
+                          className={`py-1.5 px-3 rounded-[6px] border border-[#374151] cursor-pointer text-[12px] font-semibold ${
+                            u.status === 'SUSPENDED'
+                              ? 'bg-[rgba(16,185,129,0.2)] text-[#10B981]'
+                              : 'bg-[rgba(245,158,11,0.2)] text-[#F59E0B]'
+                          }`}
                         >
                           {u.status === 'SUSPENDED' ? 'Activate' : 'Suspend'}
                         </button>
                         <button
                           onClick={() => deleteUser(u.id, u.email)}
-                          style={{
-                            padding: '6px 12px', borderRadius: '6px', border: 'none',
-                            background: '#DC2626', color: '#fff',
-                            cursor: 'pointer', fontSize: '12px', fontWeight: '600',
-                            display: 'inline-flex', alignItems: 'center', gap: '6px'
-                          }}
+                          className="py-1.5 px-3 rounded-[6px] border-0 bg-[#DC2626] text-white cursor-pointer text-[12px] font-semibold inline-flex items-center gap-1.5"
                           title="Remove user permanently"
                         >
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

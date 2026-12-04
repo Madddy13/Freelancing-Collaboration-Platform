@@ -25,31 +25,26 @@ public class CollaborationController {
         this.messagingTemplate = messagingTemplate;
     }
 
-    // Create Kanban Task
     @PostMapping("/tasks")
     public ResponseEntity<Task> createTask(@RequestBody Task task) {
         return ResponseEntity.ok(collaborationService.createTask(task));
     }
 
-    // Get Project Kanban Tasks
     @GetMapping("/tasks/project/{projectId}")
     public ResponseEntity<List<Task>> getTasksByProject(@PathVariable Long projectId) {
         return ResponseEntity.ok(collaborationService.getTasksByProject(projectId));
     }
 
-    // Update Task Status (Kanban Drag-and-Drop)
     @PutMapping("/tasks/{taskId}/status")
     public ResponseEntity<Task> updateTaskStatus(@PathVariable Long taskId, @RequestParam TaskStatus status) {
         return ResponseEntity.ok(collaborationService.updateTaskStatus(taskId, status));
     }
 
-    // Assign Task
     @PutMapping("/tasks/{taskId}/assign")
     public ResponseEntity<Task> assignTask(@PathVariable Long taskId, @RequestParam(required = false) Long assignedToUserId) {
         return ResponseEntity.ok(collaborationService.assignTask(taskId, assignedToUserId));
     }
 
-    // Send Chat Message (Persists to MySQL & broadcasts via WebSocket)
     @PostMapping("/chat")
     public ResponseEntity<ChatMessage> sendMessage(@RequestBody ChatMessage message) {
         if (message.getSentAt() == null) {
@@ -62,7 +57,6 @@ public class CollaborationController {
         return ResponseEntity.ok(saved);
     }
 
-    // WebSocket STOMP Message Mapping
     @MessageMapping("/chat/{projectId}")
     @SendTo("/topic/chat/{projectId}")
     public ChatMessage handleWebSocketMessage(@DestinationVariable Long projectId, ChatMessage message) {
@@ -72,7 +66,6 @@ public class CollaborationController {
         return collaborationService.sendMessage(message);
     }
 
-    // Get Chat History by Project ID & User ID
     @GetMapping("/chat/history/{projectId}")
     public ResponseEntity<List<ChatMessage>> getMessagesByProjectHistory(
             @PathVariable Long projectId,

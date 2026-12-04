@@ -8,13 +8,12 @@ public class ProjectRequestDTO {
     private Long clientId;
     private String title;
     private String description;
-    private ProjectType projectType; // INDIVIDUAL or TEAM
+    private ProjectType projectType;
     private Double budget;
     private String deadline;
     private String requiredSkills;
     private String category;
 
-    // Only populated for TEAM projects
     private List<RoleRequirementDTO> roleRequirements;
 
     public ProjectRequestDTO() {}

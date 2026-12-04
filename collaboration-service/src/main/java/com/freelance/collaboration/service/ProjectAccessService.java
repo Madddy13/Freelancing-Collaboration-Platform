@@ -16,7 +16,6 @@ public class ProjectAccessService {
     public boolean isUserAuthorizedForProject(Long projectId, Long userId) {
         if (projectId == null || userId == null) return false;
         try {
-            // 1. Query project-service for project details (Client Ownership)
             String projectUrl = "http://localhost:8082/api/projects/" + projectId;
             Map<?, ?> project = restTemplate.getForObject(projectUrl, Map.class);
             if (project == null) return false;
@@ -26,7 +25,6 @@ public class ProjectAccessService {
                 return true;
             }
 
-            // 2. Query project-service for project applications (Accepted Freelancer check)
             String appsUrl = "http://localhost:8082/api/projects/" + projectId + "/applications";
             List<?> apps = restTemplate.getForObject(appsUrl, List.class);
             if (apps != null) {
@@ -42,7 +40,6 @@ public class ProjectAccessService {
                 }
             }
 
-            // 3. Query project-service for project team members
             try {
                 String teamUrl = "http://localhost:8082/api/projects/" + projectId + "/team";
                 Map<?, ?> team = restTemplate.getForObject(teamUrl, Map.class);

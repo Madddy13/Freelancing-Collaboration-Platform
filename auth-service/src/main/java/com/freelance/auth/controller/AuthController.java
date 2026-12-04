@@ -39,19 +39,16 @@ public class AuthController {
         this.emailService = emailService;
     }
 
-    // ── REGISTER ──
     @PostMapping("/register")
     public ResponseEntity<AuthResponse> register(@RequestBody RegisterRequest request) {
         return ResponseEntity.ok(authService.register(request));
     }
 
-    // ── LOGIN ──
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@RequestBody LoginRequest request) {
         return ResponseEntity.ok(authService.login(request));
     }
 
-    // ── VERIFY EMAIL ──
     @GetMapping("/verify-email")
     public ResponseEntity<?> verifyEmail(@RequestParam("token") String token) {
         User user = userRepository.findByVerificationToken(token).orElse(null);
@@ -67,7 +64,6 @@ public class AuthController {
         return ResponseEntity.ok(Map.of("message", "Email verified successfully! You can now access all feature workflows."));
     }
 
-    // ── FORGOT PASSWORD ──
     @PostMapping("/forgot-password")
     public ResponseEntity<?> forgotPassword(@RequestBody Map<String, String> body) {
         String email = body.get("email");
@@ -86,7 +82,6 @@ public class AuthController {
         user.setTokenExpiry(LocalDateTime.now().plusHours(2));
         userRepository.save(user);
 
-        // Save legacy token entity as fallback
         try {
             PasswordResetToken legacyToken = new PasswordResetToken(user.getId());
             resetTokenRepository.save(legacyToken);
@@ -101,7 +96,6 @@ public class AuthController {
         return ResponseEntity.ok(Map.of("message", "Password reset email sent successfully."));
     }
 
-    // ── RESET PASSWORD ──
     @PostMapping("/reset-password")
     public ResponseEntity<?> resetPassword(@RequestBody Map<String, String> body) {
         String tokenStr = body.get("token");

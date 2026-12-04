@@ -17,7 +17,6 @@ public class Application {
     @Column(nullable = false)
     private Long projectId;
 
-    // Nullable: only set for TEAM project applications
     private Long projectRoleId;
 
     @Column(nullable = false)

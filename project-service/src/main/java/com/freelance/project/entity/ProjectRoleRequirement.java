@@ -1,6 +1,6 @@
 package com.freelance.project.entity;
 
-import com.fasterxml.jackson.annotation.JsonIgnore; // ← ADD THIS IMPORT
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 @Entity
@@ -11,7 +11,7 @@ public class ProjectRoleRequirement {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @JsonIgnore // ← ADD THIS ANNOTATION TO PREVENT INFINITE RECURSION
+    @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "project_id", nullable = false)
     private Project project;

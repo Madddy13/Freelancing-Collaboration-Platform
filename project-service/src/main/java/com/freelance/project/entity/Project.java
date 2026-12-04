@@ -24,7 +24,7 @@ public class Project {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private ProjectType projectType; // INDIVIDUAL or TEAM
+    private ProjectType projectType;
 
     private Double budget;
     private String deadline;
@@ -34,7 +34,6 @@ public class Project {
     @Enumerated(EnumType.STRING)
     private ProjectStatus status = ProjectStatus.OPEN;
 
-    // One Project has many Role Requirements (only for TEAM projects)
     @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<ProjectRoleRequirement> roleRequirements = new ArrayList<>();
 

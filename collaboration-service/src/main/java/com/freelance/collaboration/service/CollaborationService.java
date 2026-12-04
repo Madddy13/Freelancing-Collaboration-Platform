@@ -16,7 +16,6 @@ public class CollaborationService {
         this.chatMessageRepository = chatMessageRepository;
     }
 
-    // Task Methods
     public Task createTask(Task task) {
         return taskRepository.save(task);
     }
@@ -39,7 +38,6 @@ public class CollaborationService {
         return taskRepository.save(task);
     }
 
-    // Chat Methods
     public ChatMessage sendMessage(ChatMessage message) {
         return chatMessageRepository.save(message);
     }

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Navigate, useLocation, useNavigate, Link } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import API from '../api/axiosInstance';
 
@@ -17,8 +17,7 @@ const PAGE_TITLES = {
 export default function AppShell({ children }) {
   const [collapsed, setCollapsed]   = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  
-  // User Report Modal State
+
   const [showReportModal, setShowReportModal] = useState(false);
   const [reportSubject, setReportSubject]     = useState('');
   const [reportDesc, setReportDesc]           = useState('');
@@ -36,7 +35,6 @@ export default function AppShell({ children }) {
   const displayName = user.firstName || user.email?.split('@')[0] || 'User';
   const initials = (user.firstName?.[0] || user.email?.[0] || 'U').toUpperCase();
 
-  const sidebarWidth = collapsed ? 72 : 240;
   const title = Object.entries(PAGE_TITLES).find(([k]) => location.pathname.startsWith(k))?.[1] || 'CollabLance';
 
   const handleSendReport = async (e) => {
@@ -67,24 +65,7 @@ export default function AppShell({ children }) {
   };
 
   return (
-    <div style={s.shell}>
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-        @keyframes headerSlide { from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:translateY(0)} }
-        @keyframes contentFade { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
-        .app-header { animation: headerSlide 0.3s ease both; }
-        .app-content { animation: contentFade 0.35s ease 0.05s both; }
-        .main-canvas { transition: margin-left 0.3s cubic-bezier(0.4,0,0.2,1), width 0.3s cubic-bezier(0.4,0,0.2,1) !important; }
-        .hdr-btn:hover { background:#1A1B26 !important; border-color:#7C3AED !important; }
-        .hdr-btn { transition: all 0.2s ease !important; }
-        .user-chip { transition: all 0.2s ease !important; cursor: pointer !important; }
-        .user-chip:hover { border-color: #7C3AED !important; background: rgba(124,58,237,0.15) !important; transform: translateY(-1px); }
-        @media(max-width:768px){
-          .main-canvas { margin-left:0 !important; width:100% !important; }
-          .mobile-btn  { display:flex !important; }
-        }
-      `}</style>
-
+    <div className="flex w-full min-h-screen bg-[#090A0F] font-sans relative overflow-x-hidden">
       <Sidebar
         collapsed={collapsed}
         setCollapsed={setCollapsed}
@@ -92,35 +73,27 @@ export default function AppShell({ children }) {
         setMobileOpen={setMobileOpen}
       />
 
-      <div className="main-canvas" style={{ ...s.canvas, marginLeft: sidebarWidth + 'px', width: `calc(100% - ${sidebarWidth}px)` }}>
-
-        {/* Header */}
-        <header className="app-header" style={s.header}>
-          {/* Mobile hamburger */}
+      <div
+        className={`flex-1 flex flex-col min-h-screen max-w-full transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] max-[768px]:!ml-0 max-[768px]:!w-full ${
+          collapsed ? 'ml-[72px] w-[calc(100%-72px)]' : 'ml-[240px] w-[calc(100%-240px)]'
+        }`}
+      >
+        <header className="animate-header-slide sticky top-0 z-50 bg-[rgba(9,10,15,0.92)] backdrop-blur-[16px] border-b border-[#2D2D3F] px-7 h-[62px] flex items-center justify-between gap-4 w-full box-border shadow-[0_1px_0_rgba(124,58,237,0.08)]">
           <button
-            className="mobile-btn hdr-btn"
+            className="hidden max-[768px]:flex relative bg-[#13141C] border border-[#2D2D3F] rounded-[10px] w-[38px] h-[38px] items-center justify-center cursor-pointer text-[16px] transition-all duration-200 hover:bg-[#1A1B26] hover:border-[#7C3AED]"
             onClick={() => setMobileOpen(true)}
-            style={{ ...s.hdrBtn, display:'none' }}
           >☰</button>
 
-          {/* Page title */}
-          <div style={s.pageTitle}>
-            <span style={s.pageTitleDot} />
+          <div className="flex items-center gap-2 text-[15px] font-bold text-[#F9FAFB] shrink-0">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#7C3AED] inline-block shadow-[0_0_8px_rgba(124,58,237,0.6)]" />
             {title}
           </div>
 
-          {/* Right side */}
-          <div style={{ display:'flex', alignItems:'center', gap:'10px' }}>
+          <div className="flex items-center gap-2.5">
             {user.role !== 'ROLE_ADMIN' && (
               <button
-                className="hdr-btn"
+                className="relative rounded-[10px] h-[38px] w-auto px-3 flex items-center justify-center gap-1.5 bg-[rgba(239,68,68,0.1)] border border-[rgba(239,68,68,0.3)] text-[#F87171] text-[13px] font-semibold cursor-pointer transition-all duration-200 hover:bg-[#1A1B26] hover:border-[#7C3AED]"
                 onClick={() => setShowReportModal(true)}
-                style={{
-                  ...s.hdrBtn, width: 'auto', padding: '0 12px',
-                  display: 'flex', alignItems: 'center', gap: '6px',
-                  background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)',
-                  color: '#F87171', fontSize: '13px', fontWeight: '600'
-                }}
                 title="Report an issue to platform admin"
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -130,91 +103,85 @@ export default function AppShell({ children }) {
                 Report Issue
               </button>
             )}
-
-            <button className="hdr-btn" style={s.hdrBtn} title="Notifications">
-              <span>🔔</span>
-              <span style={s.notifDot} />
-            </button>
-
-            <div className="user-chip" style={s.userChip} onClick={() => navigate('/profile')} title="View My Profile">
-              <div style={s.chipAvatar}>{initials}</div>
-              <span style={s.chipName}>{displayName}</span>
+            <div
+              className="flex items-center gap-2 bg-[#13141C] border border-[#2D2D3F] rounded-[10px] py-[5px] pr-3 pl-[5px] cursor-pointer transition-all duration-200 hover:border-[#7C3AED] hover:bg-[rgba(124,58,237,0.15)] hover:-translate-y-px"
+              onClick={() => navigate('/profile')}
+              title="View My Profile"
+            >
+              <div className="w-7 h-7 rounded-[8px] bg-[linear-gradient(135deg,#7C3AED,#6366F1)] flex items-center justify-center text-[12px] font-bold text-white">
+                {initials}
+              </div>
+              <span className="text-[13px] font-semibold text-[#E5E7EB]">{displayName}</span>
             </div>
           </div>
         </header>
 
-        {/* Main content */}
-        <main className="app-content" style={s.main}>
+        <main className="animate-content-fade flex-1 py-7 px-9 bg-[#090A0F] w-full box-border">
           {children}
         </main>
       </div>
 
-      {/* REPORT ISSUE MODAL */}
       {showReportModal && (
-        <div style={{
-          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-          background: 'rgba(0,0,0,0.75)', backdropFilter: 'blur(6px)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          zIndex: 1000
-        }}>
-          <div style={{
-            background: '#13141C', border: '1px solid #2D2D3F',
-            borderRadius: '16px', padding: '28px', width: '100%', maxWidth: '480px',
-            boxShadow: '0 20px 40px rgba(0,0,0,0.6)'
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h3 style={{ margin: 0, color: '#F9FAFB', fontSize: '18px', fontWeight: '700' }}>Report an Issue to Admin</h3>
-              <button onClick={() => setShowReportModal(false)} style={{ background: 'none', border: 'none', color: '#9CA3AF', cursor: 'pointer', fontSize: '18px' }}>✕</button>
+        <div className="fixed inset-0 bg-black/75 backdrop-blur-[6px] flex items-center justify-center z-[1000]">
+          <div className="bg-[#13141C] border border-[#2D2D3F] rounded-[16px] p-7 w-full max-w-[480px] shadow-[0_20px_40px_rgba(0,0,0,0.6)]">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="m-0 text-[#F9FAFB] text-[18px] font-bold">Report an Issue to Admin</h3>
+              <button
+                onClick={() => setShowReportModal(false)}
+                className="bg-transparent border-0 text-[#9CA3AF] cursor-pointer text-[18px]"
+              >✕</button>
             </div>
 
             {reportSuccess && (
-              <div style={{ padding: '12px', borderRadius: '8px', background: 'rgba(16,185,129,0.15)', border: '1px solid rgba(16,185,129,0.3)', color: '#34D399', fontSize: '13px', marginBottom: '16px' }}>
+              <div className="p-3 rounded-[8px] bg-[rgba(16,185,129,0.15)] border border-[rgba(16,185,129,0.3)] text-[#34D399] text-[13px] mb-4">
                 ✓ {reportSuccess}
               </div>
             )}
             {reportError && (
-              <div style={{ padding: '12px', borderRadius: '8px', background: 'rgba(239,68,68,0.15)', border: '1px solid rgba(239,68,68,0.3)', color: '#F87171', fontSize: '13px', marginBottom: '16px' }}>
+              <div className="p-3 rounded-[8px] bg-[rgba(239,68,68,0.15)] border border-[rgba(239,68,68,0.3)] text-[#F87171] text-[13px] mb-4">
                 ⚠️ {reportError}
               </div>
             )}
 
-            <form onSubmit={handleSendReport} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <form onSubmit={handleSendReport} className="flex flex-col gap-3.5">
               <div>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#9CA3AF', marginBottom: '6px' }}>Subject / Topic</label>
+                <label className="block text-[12px] font-bold text-[#9CA3AF] mb-1.5">Subject / Topic</label>
                 <input
                   type="text"
                   placeholder="e.g. Issue with milestone payment or project assignment"
                   value={reportSubject}
                   onChange={e => setReportSubject(e.target.value)}
                   required
-                  style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #374151', background: '#0D0E15', color: '#fff', fontSize: '14px', outline: 'none', boxSizing: 'border-box' }}
+                  className="w-full py-2.5 px-3.5 rounded-[8px] border border-[#374151] bg-[#0D0E15] text-white text-[14px] outline-none focus:outline-none focus:ring-0 focus:border-[#374151] box-border"
                 />
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#9CA3AF', marginBottom: '6px' }}>Detailed Description</label>
+                <label className="block text-[12px] font-bold text-[#9CA3AF] mb-1.5">Detailed Description</label>
                 <textarea
                   rows="4"
                   placeholder="Describe what happened and any details for the admin..."
                   value={reportDesc}
                   onChange={e => setReportDesc(e.target.value)}
                   required
-                  style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #374151', background: '#0D0E15', color: '#fff', fontSize: '14px', outline: 'none', boxSizing: 'border-box', fontFamily: 'Inter, sans-serif' }}
+                  className="w-full py-2.5 px-3.5 rounded-[8px] border border-[#374151] bg-[#0D0E15] text-white text-[14px] outline-none focus:outline-none focus:ring-0 focus:border-[#374151] box-border font-sans"
                 />
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '10px' }}>
+              <div className="flex justify-end gap-2.5 mt-2.5">
                 <button
                   type="button"
                   onClick={() => setShowReportModal(false)}
-                  style={{ padding: '10px 16px', borderRadius: '8px', border: '1px solid #374151', background: 'transparent', color: '#9CA3AF', cursor: 'pointer', fontSize: '13px', fontWeight: '600' }}
+                  className="py-2.5 px-4 rounded-[8px] border border-[#374151] bg-transparent text-[#9CA3AF] cursor-pointer text-[13px] font-semibold"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={reportLoading}
-                  style={{ padding: '10px 20px', borderRadius: '8px', border: 'none', background: 'linear-gradient(135deg, #7C3AED, #6366F1)', color: '#fff', cursor: 'pointer', fontSize: '13px', fontWeight: '700', opacity: reportLoading ? 0.7 : 1 }}
+                  className={`py-2.5 px-5 rounded-[8px] border-0 bg-[linear-gradient(135deg,#7C3AED,#6366F1)] text-white cursor-pointer text-[13px] font-bold ${
+                    reportLoading ? 'opacity-70' : 'opacity-100'
+                  }`}
                 >
                   {reportLoading ? 'Submitting...' : 'Submit Ticket'}
                 </button>
@@ -226,75 +193,3 @@ export default function AppShell({ children }) {
     </div>
   );
 }
-
-const s = {
-  shell: {
-    display:'flex',
-    width:'100%',
-    minHeight:'100vh',
-    background:'#090A0F',
-    fontFamily:'Inter, sans-serif',
-    position:'relative',
-    overflowX:'hidden',
-  },
-  canvas: {
-    flex:1,
-    display:'flex',
-    flexDirection:'column',
-    minHeight:'100vh',
-    maxWidth:'100%',
-  },
-  header: {
-    position:'sticky', top:0, zIndex:50,
-    background:'rgba(9,10,15,0.92)',
-    backdropFilter:'blur(16px)',
-    borderBottom:'1px solid #2D2D3F',
-    padding:'0 28px', height:'62px',
-    display:'flex', alignItems:'center', justifyContent:'space-between',
-    gap:'16px', width:'100%', boxSizing:'border-box',
-    boxShadow:'0 1px 0 rgba(124,58,237,0.08)',
-  },
-  pageTitle: {
-    display:'flex', alignItems:'center', gap:'8px',
-    fontSize:'15px', fontWeight:700, color:'#F9FAFB', flexShrink:0,
-  },
-  pageTitleDot: {
-    width:'6px', height:'6px', borderRadius:'50%',
-    background:'#7C3AED', display:'inline-block',
-    boxShadow:'0 0 8px rgba(124,58,237,0.6)',
-  },
-
-  hdrBtn: {
-    position:'relative', background:'#13141C',
-    border:'1px solid #2D2D3F', borderRadius:'10px',
-    width:'38px', height:'38px',
-    display:'flex', alignItems:'center', justifyContent:'center',
-    cursor:'pointer', fontSize:'16px',
-  },
-  notifDot: {
-    position:'absolute', top:'8px', right:'8px',
-    width:'7px', height:'7px', borderRadius:'50%',
-    background:'#7C3AED', border:'2px solid #090A0F',
-    boxShadow:'0 0 6px rgba(124,58,237,0.6)',
-  },
-  userChip: {
-    display:'flex', alignItems:'center', gap:'8px',
-    background:'#13141C', border:'1px solid #2D2D3F',
-    borderRadius:'10px', padding:'5px 12px 5px 5px',
-    cursor:'pointer',
-  },
-  chipAvatar: {
-    width:'28px', height:'28px', borderRadius:'8px',
-    background:'linear-gradient(135deg, #7C3AED, #6366F1)',
-    display:'flex', alignItems:'center', justifyContent:'center',
-    fontSize:'12px', fontWeight:700, color:'#fff',
-  },
-  chipName: { fontSize:'13px', fontWeight:600, color:'#E5E7EB' },
-  main: {
-    flex:1,
-    padding:'28px 36px',
-    background:'#090A0F',
-    width:'100%',
-    boxSizing:'border-box',
-  },
-};

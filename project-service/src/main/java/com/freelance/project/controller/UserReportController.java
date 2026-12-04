@@ -19,7 +19,6 @@ public class UserReportController {
         this.userReportRepository = userReportRepository;
     }
 
-    // Submit a report (for Clients & Freelancers)
     @PostMapping("/submit")
     public ResponseEntity<?> submitReport(@RequestBody Map<String, String> body,
                                            @RequestHeader(value = "X-User-Id", required = false) String headerUserId) {
@@ -44,13 +43,11 @@ public class UserReportController {
         return ResponseEntity.ok(saved);
     }
 
-    // Admin: Get all user submitted reports
     @GetMapping("/user-reports")
     public ResponseEntity<List<UserReport>> getAllUserReports() {
         return ResponseEntity.ok(userReportRepository.findAllByOrderByCreatedAtDesc());
     }
 
-    // Admin: Toggle or update status (RESOLVED / PENDING)
     @PutMapping("/user-reports/{id}/status")
     public ResponseEntity<?> updateReportStatus(@PathVariable Long id, @RequestParam String status) {
         return userReportRepository.findById(id).map(report -> {

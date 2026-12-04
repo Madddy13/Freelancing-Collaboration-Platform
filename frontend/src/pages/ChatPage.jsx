@@ -1,6 +1,3 @@
-// src/pages/ChatPage.jsx
-// Isolated Per-Project Chat UI with Dual Endpoint Sync (WebSocket + 3s Auto-Poll) & User Security Parameters
-
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import SockJS from 'sockjs-client';
@@ -59,7 +56,7 @@ export default function ChatPage() {
   const [messages, setMessages]                   = useState([]);
   const [newMessage, setNewMessage]               = useState('');
   const [connected, setConnected]                 = useState(false);
-  const [authorized, setAuthorized]               = useState(null); // true, false, or null (loading)
+  const [authorized, setAuthorized]               = useState(null);
   const [loading, setLoading]                     = useState(true);
   const [uploading, setUploading]                 = useState(false);
   const [sending, setSending]                     = useState(false);
@@ -83,8 +80,6 @@ export default function ChatPage() {
   const scrollToBottom = useCallback(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, []);
-
-  // Helper to load chat history directly from MySQL database
   const loadChatHistory = useCallback(async (pId) => {
     if (!pId || !userId) return;
     try {
@@ -98,11 +93,10 @@ export default function ChatPage() {
         if (Array.isArray(fallbackRes.data)) {
           setMessages(fallbackRes.data);
         }
-      } catch { /* ignore */ }
+      } catch {} 
     }
   }, [userId]);
 
-  // 1. Initial load: Fetch user's authorized projects if no projectId param or to build channel list
   useEffect(() => {
     if (!userId) return;
 
@@ -113,13 +107,13 @@ export default function ChatPage() {
           try {
             const res = await API.get(`/projects/my-projects?clientId=${userId}`);
             list = Array.isArray(res.data) ? res.data : [];
-          } catch { /* fallback */ }
+          } catch {}
 
           if (list.length === 0) {
             try {
               const res = await API.get(`/projects/client/${userId}`);
               list = Array.isArray(res.data) ? res.data : [];
-            } catch { /* fallback */ }
+            } catch {}
           }
 
           if (list.length === 0) {
@@ -128,13 +122,13 @@ export default function ChatPage() {
               if (Array.isArray(res.data)) {
                 list = res.data.filter(p => String(p.clientId) === userId);
               }
-            } catch { /* ignore */ }
+            } catch {}
           }
         } else if (isFreelancer) {
           try {
             const res = await API.get(`/projects/freelancer/${userId}`);
             list = Array.isArray(res.data) ? res.data : [];
-          } catch { /* ignore */ }
+          } catch {}
         }
 
         setMyProjects(list);
@@ -153,7 +147,6 @@ export default function ChatPage() {
     fetchUserProjects();
   }, [projectId, isClient, isFreelancer, userId, navigate]);
 
-  // 2. Load Project Details + Verify Authorization for selectedProjectId + Load Messages
   useEffect(() => {
     if (!selectedProjectId || !userId) {
       setLoading(false);
@@ -166,18 +159,15 @@ export default function ChatPage() {
 
     const checkAuthAndLoad = async () => {
       try {
-        // Fetch project metadata
         const projRes = await API.get(`/projects/${selectedProjectId}`);
         const proj = projRes.data;
 
-        // Fetch applications for this project
         let apps = [];
         try {
           const appsRes = await API.get(`/projects/${selectedProjectId}/applications`);
           apps = Array.isArray(appsRes.data) ? appsRes.data : [];
-        } catch { /* ignore */ }
+        } catch {}
 
-        // Fetch team members for this project
         let members = [];
         try {
           const teamRes = await API.get(`/projects/${selectedProjectId}/team`);
@@ -185,22 +175,19 @@ export default function ChatPage() {
             const memRes = await API.get(`/projects/teams/${teamRes.data.id}/members`);
             members = Array.isArray(memRes.data) ? memRes.data : [];
           }
-        } catch { /* team may not be formed yet */ }
+        } catch {}
 
         if (!isMounted) return;
 
         setCurrentProject(proj);
         setTeamMembers(members);
 
-        // Security check: Is user authorized for this isolated chat channel?
-        // Client owner OR Hired Freelancer (accepted application / team member)
         const isOwner = String(proj.clientId) === userId;
         const isAcceptedApp = apps.some(a => String(a.freelancerId) === userId && a.status === 'ACCEPTED');
         const isTeamMember  = members.some(m => String(m.userId) === userId);
 
         if (isOwner || isAcceptedApp || isTeamMember) {
           setAuthorized(true);
-          // Load chat history from MySQL
           await loadChatHistory(selectedProjectId);
         } else {
           setAuthorized(false);
@@ -217,7 +204,6 @@ export default function ChatPage() {
     return () => { isMounted = false; };
   }, [selectedProjectId, userId, loadChatHistory]);
 
-  // 3. Periodic Auto-Poll (Every 3 seconds) for Guaranteed Message Sync across Client & Freelancer
   useEffect(() => {
     if (!authorized || !selectedProjectId) return;
 
@@ -228,7 +214,6 @@ export default function ChatPage() {
     return () => clearInterval(interval);
   }, [authorized, selectedProjectId, loadChatHistory]);
 
-  // 4. WebSocket Subscription for Real-Time Updates
   useEffect(() => {
     if (!authorized || !selectedProjectId) return;
 
@@ -244,7 +229,7 @@ export default function ChatPage() {
               if (prev.some(m => m.id && m.id === parsed.id)) return prev;
               return [...prev, parsed];
             });
-          } catch { /* ignore */ }
+          } catch {}
         });
       },
       onDisconnect: () => setConnected(false),
@@ -263,10 +248,8 @@ export default function ChatPage() {
 
   const isCompleted = currentProject?.status === 'COMPLETED' || currentProject?.status === 'CLOSED';
 
-  // Download File Helper
   const handleDownload = async (e, fileUrl, fileName) => {
     e.preventDefault();
-    // Encode the URI to handle spaces in filenames correctly
     const encodedUrl = encodeURI(`${process.env.REACT_APP_API_BASE || 'http://localhost:8080'}${fileUrl}`);
     try {
       const res = await fetch(encodedUrl);
@@ -286,7 +269,6 @@ export default function ChatPage() {
     }
   };
 
-  // Send Text Message with Persistence in MySQL & Instant History Refresh
   const sendMessage = async () => {
     if (!newMessage.trim() || !selectedProjectId || isCompleted || sending) return;
 
@@ -306,10 +288,8 @@ export default function ChatPage() {
 
     try {
       await API.post(`/chat?userId=${userId}`, msgPayload);
-      // Immediately reload updated chat history from MySQL
       await loadChatHistory(selectedProjectId);
     } catch {
-      // Fallback: Publish via STOMP if REST endpoint fails
       if (stompClient.current?.connected) {
         stompClient.current.publish({
           destination: `/app/chat/${selectedProjectId}`,
@@ -321,7 +301,6 @@ export default function ChatPage() {
     }
   };
 
-  // Upload File Attachment
   const handleFileUpload = async (file) => {
     if (!file || !selectedProjectId || isCompleted) return;
     const maxSize = 10 * 1024 * 1024;
@@ -365,22 +344,18 @@ export default function ChatPage() {
     msg.senderId?.toString() === userId?.toString() ||
     msg.senderName === displayName;
 
-  // Render Access Denied state if unauthorized
   if (authorized === false) {
     return (
-      <div style={{ padding: '40px 0', width: '100%', maxWidth: '800px', margin: '0 auto', fontFamily: 'Inter, sans-serif' }}>
-        <Card padding="60px" style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: '56px', marginBottom: '16px' }}>🔒</div>
-          <h2 style={{ color: '#F9FAFB', margin: '0 0 8px', fontSize: '22px' }}>Chat Channel Restricted</h2>
-          <p style={{ color: '#9CA3AF', margin: '0 0 24px', lineHeight: 1.6, fontSize: '14px' }}>
+      <div className="py-10 w-full max-w-[800px] mx-auto font-sans">
+        <Card padding="60px" className="text-center">
+          <div className="text-[56px] mb-4">🔒</div>
+          <h2 className="text-[#F9FAFB] m-0 mb-2 text-[22px]">Chat Channel Restricted</h2>
+          <p className="text-[#9CA3AF] m-0 mb-6 leading-[1.6] text-[14px]">
             This chat channel is isolated for Project #{selectedProjectId}. Only the Client owner and hired team members can access messages.
           </p>
           <button
             onClick={() => navigate(isClient ? '/my-projects' : '/projects')}
-            style={{
-              padding: '10px 22px', background: 'linear-gradient(135deg, #7C3AED, #6366F1)',
-              color: '#fff', borderRadius: '10px', border: 'none', fontWeight: 700, cursor: 'pointer',
-            }}
+            className="py-2.5 px-[22px] bg-[linear-gradient(135deg,#7C3AED,#6366F1)] text-white rounded-[10px] border-0 font-bold cursor-pointer"
           >
             {isClient ? '← Return to My Projects' : '← Return to Projects'}
           </button>
@@ -389,28 +364,27 @@ export default function ChatPage() {
     );
   }
 
-  // Render Empty State if no projects exist
   if (!loading && !selectedProjectId && myProjects.length === 0) {
     return (
-      <div style={{ padding: '40px 0', width: '100%', maxWidth: '800px', margin: '0 auto', fontFamily: 'Inter, sans-serif' }}>
-        <Card padding="60px" style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: '56px', marginBottom: '16px' }}>💬</div>
-          <h2 style={{ color: '#F9FAFB', margin: '0 0 8px', fontSize: '22px' }}>No Active Project Chats</h2>
-          <p style={{ color: '#9CA3AF', margin: '0 0 24px', lineHeight: 1.6, fontSize: '14px' }}>
+      <div className="py-10 w-full max-w-[800px] mx-auto font-sans">
+        <Card padding="60px" className="text-center">
+          <div className="text-[56px] mb-4">💬</div>
+          <h2 className="text-[#F9FAFB] m-0 mb-2 text-[22px]">No Active Project Chats</h2>
+          <p className="text-[#9CA3AF] m-0 mb-6 leading-[1.6] text-[14px]">
             {isClient ? 'Post a project to unlock dedicated per-project team chat rooms.' : 'Join a project team to access team chat channels.'}
           </p>
           {isClient ? (
-            <Link to="/create-project" style={{
-              padding: '11px 22px', background: 'linear-gradient(135deg, #7C3AED, #6366F1)',
-              color: '#fff', borderRadius: '10px', textDecoration: 'none', fontWeight: 700, display: 'inline-block',
-            }}>
+            <Link
+              to="/create-project"
+              className="py-[11px] px-[22px] bg-[linear-gradient(135deg,#7C3AED,#6366F1)] text-white rounded-[10px] no-underline font-bold inline-block"
+            >
               ✚ Post a Project
             </Link>
           ) : (
-            <Link to="/projects" style={{
-              padding: '11px 22px', background: 'linear-gradient(135deg, #7C3AED, #6366F1)',
-              color: '#fff', borderRadius: '10px', textDecoration: 'none', fontWeight: 700, display: 'inline-block',
-            }}>
+            <Link
+              to="/projects"
+              className="py-[11px] px-[22px] bg-[linear-gradient(135deg,#7C3AED,#6366F1)] text-white rounded-[10px] no-underline font-bold inline-block"
+            >
               🔍 Find Projects
             </Link>
           )}
@@ -419,62 +393,59 @@ export default function ChatPage() {
     );
   }
 
-  const AVATAR_COLORS = ['#7C3AED','#3B82F6','#10B981','#F59E0B','#EC4899','#6366F1'];
+  const AVATAR_BG_CLASSES = [
+    'bg-[#7C3AED]',
+    'bg-[#3B82F6]',
+    'bg-[#10B981]',
+    'bg-[#F59E0B]',
+    'bg-[#EC4899]',
+    'bg-[#6366F1]',
+  ];
 
   return (
-    <div style={{
-      height: 'calc(100vh - 120px)',
-      display: 'flex', flexDirection: 'column',
-      background: '#090A0F',
-      borderRadius: '16px', overflow: 'hidden',
-      border: '1px solid #2D2D3F',
-      fontFamily: 'Inter, sans-serif',
-      width: '100%',
-    }}>
-      {/* ── Chat Header & Switcher ── */}
-      <div style={{
-        background: '#13141C', borderBottom: '1px solid #2D2D3F',
-        padding: '14px 20px',
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        flexShrink: 0, gap: '16px', flexWrap: 'wrap',
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div style={{
-            width: '40px', height: '40px', borderRadius: '12px',
-            background: isCompleted ? '#2D2D3F' : 'linear-gradient(135deg, #7C3AED, #6366F1)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: '18px', boxShadow: isCompleted ? 'none' : '0 4px 12px rgba(124,58,237,0.4)',
-          }}>💬</div>
+    <div className="h-[calc(100vh-120px)] flex flex-col bg-[#090A0F] rounded-[16px] overflow-hidden border border-[#2D2D3F] font-sans w-full">
+      <div className="bg-[#13141C] border-b border-[#2D2D3F] py-3.5 px-5 flex items-center justify-between shrink-0 gap-4 flex-wrap">
+        <div className="flex items-center gap-3">
+          <div
+            className={`w-10 h-10 rounded-[12px] flex items-center justify-center text-[18px] ${
+              isCompleted
+                ? 'bg-[#2D2D3F] shadow-none'
+                : 'bg-[linear-gradient(135deg,#7C3AED,#6366F1)] shadow-[0_4px_12px_rgba(124,58,237,0.4)]'
+            }`}
+          >
+            💬
+          </div>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <h4 style={{ margin: 0, fontSize: '15px', fontWeight: 700, color: '#F9FAFB' }}>
+            <div className="flex items-center gap-2">
+              <h4 className="m-0 text-[15px] font-bold text-[#F9FAFB]">
                 {currentProject ? currentProject.title : `Project #${selectedProjectId} Chat`}
               </h4>
-              <span style={{
-                fontSize: '11px',
-                background: isCompleted ? 'rgba(239,68,68,0.15)' : 'rgba(124,58,237,0.2)',
-                color: isCompleted ? '#F87171' : '#A855F7',
-                padding: '2px 8px', borderRadius: '6px', fontWeight: 700
-              }}>
+              <span
+                className={`text-[11px] py-[2px] px-2 rounded-[6px] font-bold ${
+                  isCompleted
+                    ? 'bg-[rgba(239,68,68,0.15)] text-[#F87171]'
+                    : 'bg-[rgba(124,58,237,0.2)] text-[#A855F7]'
+                }`}
+              >
                 {isCompleted ? '🔒 COMPLETED' : `🔒 Channel #${selectedProjectId}`}
               </span>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '2px' }}>
-              <div style={{
-                width: '7px', height: '7px', borderRadius: '50%',
-                background: isCompleted ? '#EF4444' : '#10B981',
-              }} />
-              <span style={{ fontSize: '12px', color: '#6B7280' }}>
+            <div className="flex items-center gap-1.5 mt-[2px]">
+              <div
+                className={`w-[7px] h-[7px] rounded-full ${
+                  isCompleted ? 'bg-[#EF4444]' : 'bg-[#10B981]'
+                }`}
+              />
+              <span className="text-[12px] text-[#6B7280]">
                 {isCompleted ? 'Project Completed — Chat Closed' : 'Encrypted Project Chat Channel'}
               </span>
             </div>
           </div>
         </div>
 
-        {/* Project Channel Switcher Dropdown */}
         {myProjects.length > 1 && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '12px', color: '#6B7280', fontWeight: 600 }}>Switch Project:</span>
+          <div className="flex items-center gap-2">
+            <span className="text-[12px] text-[#6B7280] font-semibold">Switch Project:</span>
             <select
               value={selectedProjectId || ''}
               onChange={e => {
@@ -482,10 +453,7 @@ export default function ChatPage() {
                 setSelectedProjectId(newId);
                 navigate(`/chat/${newId}`);
               }}
-              style={{
-                background: '#1A1B26', color: '#F9FAFB', border: '1px solid #2D2D3F',
-                borderRadius: '8px', padding: '6px 12px', fontSize: '13px', fontFamily: 'Inter, sans-serif', outline: 'none',
-              }}
+              className="bg-[#1A1B26] text-[#F9FAFB] border border-[#2D2D3F] rounded-[8px] py-1.5 pl-3 pr-8 text-[13px] font-sans outline-none focus:outline-none focus:ring-0 focus:border-[#2D2D3F]"
             >
               {myProjects.map(p => (
                 <option key={p.id} value={p.id}>
@@ -497,20 +465,14 @@ export default function ChatPage() {
         )}
       </div>
 
-      {/* Completion Banner */}
       {isCompleted && (
-        <div style={{
-          background: 'rgba(239,68,68,0.1)', borderBottom: '1px solid rgba(239,68,68,0.25)',
-          padding: '10px 20px', color: '#F87171', fontSize: '13px', fontWeight: 600,
-          textAlign: 'center', flexShrink: 0
-        }}>
+        <div className="bg-[rgba(239,68,68,0.1)] border-b border-[rgba(239,68,68,0.25)] py-2.5 px-5 text-[#F87171] text-[13px] font-semibold text-center shrink-0">
           🔒 Project Completed — This project is marked as COMPLETED. Chat channel is closed for new messages.
         </div>
       )}
 
-      {/* ── Messages Area ── */}
       <div
-        style={{ flex: 1, overflowY: 'auto', padding: '20px 20px', background: '#0D0E15', position: 'relative' }}
+        className="flex-1 overflow-y-auto p-5 bg-[#0D0E15] relative"
         onDragOver={e => { if (!isCompleted) { e.preventDefault(); setDragOver(true); } }}
         onDragLeave={() => setDragOver(false)}
         onDrop={e => {
@@ -521,21 +483,16 @@ export default function ChatPage() {
         }}
       >
         {dragOver && !isCompleted && (
-          <div style={{
-            position: 'absolute', inset: 0, background: 'rgba(124,58,237,0.15)',
-            border: '2px dashed #7C3AED', borderRadius: '16px',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: '18px', color: '#A855F7', fontWeight: 700, zIndex: 10, backdropFilter: 'blur(4px)',
-          }}>
+          <div className="absolute inset-0 bg-[rgba(124,58,237,0.15)] border-2 border-dashed border-[#7C3AED] rounded-[16px] flex items-center justify-center text-[18px] text-[#A855F7] font-bold z-10 backdrop-blur-[4px]">
             📎 Drop file to upload to Project #{selectedProjectId} Chat
           </div>
         )}
 
         {messages.length === 0 && !loading && (
-          <div style={{ textAlign: 'center', padding: '60px 20px', color: '#6B7280' }}>
-            <div style={{ fontSize: '48px', marginBottom: '12px' }}>💬</div>
-            <p style={{ fontWeight: 700, fontSize: '16px', color: '#F9FAFB', margin: '0 0 4px' }}>Isolated Project Chat Active</p>
-            <p style={{ fontSize: '13px', margin: 0 }}>Start the conversation with team members on Project #{selectedProjectId}.</p>
+          <div className="text-center py-[60px] px-5 text-[#6B7280]">
+            <div className="text-[48px] mb-3">💬</div>
+            <p className="font-bold text-[16px] text-[#F9FAFB] m-0 mb-1">Isolated Project Chat Active</p>
+            <p className="text-[13px] m-0">Start the conversation with team members on Project #{selectedProjectId}.</p>
           </div>
         )}
 
@@ -548,44 +505,50 @@ export default function ChatPage() {
           return (
             <div key={msg.id || i}>
               {dateLabel && (
-                <div style={{ textAlign: 'center', margin: '20px 0 12px', display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <div style={{ flex: 1, height: '1px', background: '#2D2D3F' }} />
-                  <span style={{ fontSize: '11px', fontWeight: 600, color: '#6B7280', background: '#13141C', padding: '3px 12px', borderRadius: '20px', border: '1px solid #2D2D3F' }}>
+                <div className="text-center mt-5 mb-3 flex items-center gap-3">
+                  <div className="flex-1 h-px bg-[#2D2D3F]" />
+                  <span className="text-[11px] font-semibold text-[#6B7280] bg-[#13141C] py-[3px] px-3 rounded-[20px] border border-[#2D2D3F]">
                     {dateLabel}
                   </span>
-                  <div style={{ flex: 1, height: '1px', background: '#2D2D3F' }} />
+                  <div className="flex-1 h-px bg-[#2D2D3F]" />
                 </div>
               )}
 
-              <div style={{
-                display: 'flex',
-                flexDirection: own ? 'row-reverse' : 'row',
-                alignItems: 'flex-end',
-                gap: '10px',
-                marginBottom: '12px',
-              }}>
-                <div style={{
-                  width: '34px', height: '34px', borderRadius: '50%', flexShrink: 0,
-                  background: own ? 'linear-gradient(135deg, #7C3AED, #6366F1)' : AVATAR_COLORS[i % AVATAR_COLORS.length],
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  fontSize: '12px', fontWeight: 700, color: '#fff',
-                }}>
+              <div
+                className={`flex items-end gap-2.5 mb-3 ${
+                  own ? 'flex-row-reverse' : 'flex-row'
+                }`}
+              >
+                <div
+                  className={`w-[34px] h-[34px] rounded-full shrink-0 flex items-center justify-center text-[12px] font-bold text-white ${
+                    own
+                      ? 'bg-[linear-gradient(135deg,#7C3AED,#6366F1)]'
+                      : AVATAR_BG_CLASSES[i % AVATAR_BG_CLASSES.length]
+                  }`}
+                >
                   {getInitials(msgName)}
                 </div>
 
-                <div style={{ maxWidth: '68%', display: 'flex', flexDirection: 'column', alignItems: own ? 'flex-end' : 'flex-start' }}>
-                  <span style={{ fontSize: '11px', fontWeight: 700, color: own ? '#A855F7' : '#34D399', marginBottom: '4px', paddingLeft: '4px', paddingRight: '4px' }}>
+                <div
+                  className={`max-w-[68%] flex flex-col ${
+                    own ? 'items-end' : 'items-start'
+                  }`}
+                >
+                  <span
+                    className={`text-[11px] font-bold mb-1 px-1 ${
+                      own ? 'text-[#A855F7]' : 'text-[#34D399]'
+                    }`}
+                  >
                     {msgName} {own ? '(You)' : ''}
                   </span>
 
-                  <div style={{
-                    padding: '12px 16px',
-                    borderRadius: own ? '18px 18px 4px 18px' : '18px 18px 18px 4px',
-                    background: own ? 'linear-gradient(135deg, #7C3AED, #6366F1)' : '#13141C',
-                    color: '#F9FAFB',
-                    border: own ? 'none' : '1px solid #2D2D3F',
-                    fontSize: '14px', lineHeight: '1.5',
-                  }}>
+                  <div
+                    className={`py-3 px-4 text-[#F9FAFB] text-[14px] leading-[1.5] ${
+                      own
+                        ? 'rounded-[18px_18px_4px_18px] bg-[linear-gradient(135deg,#7C3AED,#6366F1)] border-0'
+                        : 'rounded-[18px_18px_18px_4px] bg-[#13141C] border border-[#2D2D3F]'
+                    }`}
+                  >
                     {(!msg.messageType || msg.messageType === 'TEXT') && (
                       <span>{msgText}</span>
                     )}
@@ -595,7 +558,7 @@ export default function ChatPage() {
                         <img
                           src={`${process.env.REACT_APP_API_BASE || 'http://localhost:8080'}${msg.fileUrl}`}
                           alt={msg.fileName || 'image'}
-                          style={{ maxWidth: '280px', borderRadius: '10px', display: 'block', cursor: 'pointer' }}
+                          className="max-w-[280px] rounded-[10px] block cursor-pointer"
                           onClick={() => window.open(`${process.env.REACT_APP_API_BASE || 'http://localhost:8080'}${msg.fileUrl}`, '_blank')}
                         />
                       </div>
@@ -606,20 +569,20 @@ export default function ChatPage() {
                         href={`${process.env.REACT_APP_API_BASE || 'http://localhost:8080'}${msg.fileUrl}`}
                         onClick={(e) => handleDownload(e, msg.fileUrl, msg.fileName)}
                         download={msg.fileName}
-                        style={{ display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none', color: '#F9FAFB', cursor: 'pointer' }}
+                        className="flex items-center gap-2.5 no-underline text-[#F9FAFB] cursor-pointer"
                       >
-                        <div style={{ width: '38px', height: '38px', borderRadius: '8px', background: 'rgba(255,255,255,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px', flexShrink: 0 }}>
+                        <div className="w-[38px] h-[38px] rounded-[8px] bg-white/15 flex items-center justify-center text-[18px] shrink-0">
                           📄
                         </div>
                         <div>
-                          <p style={{ margin: 0, fontWeight: 600, fontSize: '13px' }}>{msg.fileName}</p>
-                          <p style={{ margin: 0, fontSize: '11px', opacity: 0.75 }}>{formatBytes(msg.fileSize)} • Download</p>
+                          <p className="m-0 font-semibold text-[13px]">{msg.fileName}</p>
+                          <p className="m-0 text-[11px] opacity-75">{formatBytes(msg.fileSize)} • Download</p>
                         </div>
                       </a>
                     )}
                   </div>
 
-                  <span style={{ fontSize: '10px', color: '#6B7280', marginTop: '4px', paddingLeft: '4px', paddingRight: '4px' }}>
+                  <span className="text-[10px] text-[#6B7280] mt-1 px-1">
                     {formatTime(msg.sentAt || msg.timestamp)} {own && '✓✓'}
                   </span>
                 </div>
@@ -630,30 +593,24 @@ export default function ChatPage() {
         <div ref={bottomRef} />
       </div>
 
-      {/* ── Input Area ── */}
       {!isCompleted ? (
-        <div style={{ background: '#13141C', borderTop: '1px solid #2D2D3F', padding: '14px 20px', flexShrink: 0 }}>
+        <div className="bg-[#13141C] border-t border-[#2D2D3F] py-3.5 px-5 shrink-0">
           {uploading && (
-            <div style={{ fontSize: '12px', color: '#A855F7', marginBottom: '8px', fontWeight: 500 }}>
+            <div className="text-[12px] text-[#A855F7] mb-2 font-medium">
               ⏳ Uploading attachment...
             </div>
           )}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <div className="flex items-center gap-2.5">
             <button
               onClick={() => fileInputRef.current?.click()}
-              style={{
-                width: '42px', height: '42px', borderRadius: '10px', flexShrink: 0,
-                background: '#1A1B26', border: '1px solid #2D2D3F',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: '18px', cursor: 'pointer', color: '#9CA3AF',
-              }}
+              className="w-[42px] h-[42px] rounded-[10px] shrink-0 bg-[#1A1B26] border border-[#2D2D3F] flex items-center justify-center text-[18px] cursor-pointer text-[#9CA3AF]"
               title="Attach File"
             >📎</button>
 
             <input
               ref={fileInputRef}
               type="file"
-              style={{ display: 'none' }}
+              className="hidden"
               onChange={e => handleFileUpload(e.target.files[0])}
             />
 
@@ -663,33 +620,24 @@ export default function ChatPage() {
               onChange={e => setNewMessage(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && !e.shiftKey && sendMessage()}
               placeholder={`Type a message to Project #${selectedProjectId} team...`}
-              style={{
-                flex: 1, padding: '12px 16px',
-                border: '1.5px solid #2D2D3F', borderRadius: '12px',
-                fontSize: '14px', fontFamily: 'Inter, sans-serif',
-                outline: 'none', background: '#0D0E15', color: '#F9FAFB',
-              }}
+              className="flex-1 py-3 px-4 border-[1.5px] border-[#2D2D3F] rounded-[12px] text-[14px] font-sans outline-none focus:outline-none focus:ring-0 focus:border-[#2D2D3F] bg-[#0D0E15] text-[#F9FAFB]"
             />
 
             <button
               onClick={sendMessage}
               disabled={!newMessage.trim() || sending}
-              style={{
-                width: '44px', height: '44px', borderRadius: '12px', flexShrink: 0,
-                background: newMessage.trim() && !sending
-                  ? 'linear-gradient(135deg, #7C3AED, #6366F1)'
-                  : '#1A1B26',
-                border: 'none', color: '#fff',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: '18px', cursor: newMessage.trim() && !sending ? 'pointer' : 'default',
-              }}
+              className={`w-11 h-11 rounded-[12px] shrink-0 border-0 text-white flex items-center justify-center text-[18px] ${
+                newMessage.trim() && !sending
+                  ? 'bg-[linear-gradient(135deg,#7C3AED,#6366F1)] cursor-pointer'
+                  : 'bg-[#1A1B26] cursor-default'
+              }`}
             >
               ➤
             </button>
           </div>
         </div>
       ) : (
-        <div style={{ background: '#13141C', borderTop: '1px solid #2D2D3F', padding: '16px 20px', textAlign: 'center', color: '#6B7280', fontSize: '13px', flexShrink: 0 }}>
+        <div className="bg-[#13141C] border-t border-[#2D2D3F] py-4 px-5 text-center text-[#6B7280] text-[13px] shrink-0">
           🔒 This chat channel is closed because the project is marked as <strong>COMPLETED</strong>.
         </div>
       )}

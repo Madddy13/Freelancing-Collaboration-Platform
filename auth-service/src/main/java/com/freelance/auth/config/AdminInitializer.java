@@ -29,7 +29,6 @@ public class AdminInitializer implements CommandLineRunner {
         for (User admin : existingAdmins) {
             String email = admin.getEmail() != null ? admin.getEmail().toLowerCase() : "";
             if ("madhavadmin@gmail.com".equals(email) || "madhavadmin".equals(email) || "madhavadmin@platform.com".equals(email)) {
-                // Update and reset to requested email & name
                 admin.setEmail("madhavadmin@gmail.com");
                 admin.setPassword(passwordEncoder.encode("admin123"));
                 admin.setFirstName("madhav");
@@ -40,7 +39,6 @@ public class AdminInitializer implements CommandLineRunner {
                 userRepository.save(admin);
                 adminExists = true;
             } else {
-                // Delete extra admin accounts so there is ONLY ONE admin in the system
                 userRepository.delete(admin);
             }
         }

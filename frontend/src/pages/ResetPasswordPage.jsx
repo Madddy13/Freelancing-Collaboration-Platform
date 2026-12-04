@@ -1,4 +1,3 @@
-// src/pages/ResetPasswordPage.jsx
 import React, { useState } from 'react';
 import { useSearchParams, useNavigate, Link } from 'react-router-dom';
 import API from '../api/axiosInstance';
@@ -36,39 +35,33 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div style={{
-      minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
-      background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
-    }}>
-      <div style={{
-        background: '#fff', borderRadius: '20px', padding: '40px',
-        width: '100%', maxWidth: '420px',
-        boxShadow: '0 20px 60px rgba(0,0,0,0.3)',
-        fontFamily: 'Inter, sans-serif',
-      }}>
-        <div style={{ textAlign: 'center', marginBottom: '28px' }}>
-          <Logo dark={false} />
-          <h2 style={{ fontSize: '22px', fontWeight: 800, color: '#0f172a', margin: '20px 0 4px' }}>
+    <div className="min-h-screen w-full flex items-center justify-center bg-[linear-gradient(135deg,#0f172a_0%,#1e293b_100%)]">
+      <div className="bg-white rounded-[20px] p-10 w-full max-w-[420px] shadow-[0_20px_60px_rgba(0,0,0,0.3)] font-sans">
+        <div className="text-center mb-7">
+          <div className="flex justify-center">
+            <Logo dark={false} />
+          </div>
+          <h2 className="text-[22px] font-extrabold text-[#0f172a] mt-5 mb-1">
             Create New Password
           </h2>
         </div>
 
         {done ? (
-          <div style={{ background: '#d1fae5', border: '1px solid #6ee7b7', borderRadius: '12px', padding: '20px', textAlign: 'center' }}>
-            <div style={{ fontSize: '32px', marginBottom: '8px' }}>🎉</div>
-            <p style={{ color: '#065f46', fontWeight: 600, margin: 0 }}>Password reset successfully!</p>
-            <p style={{ color: '#047857', fontSize: '13px', marginTop: '4px' }}>Redirecting you to login...</p>
+          <div className="bg-[#d1fae5] border border-[#6ee7b7] rounded-[12px] p-5 text-center">
+            <div className="text-[32px] mb-2">🎉</div>
+            <p className="text-[#065f46] font-semibold m-0">Password reset successfully!</p>
+            <p className="text-[#047857] text-[13px] mt-1">Redirecting you to login...</p>
           </div>
         ) : (
           <form onSubmit={handleSubmit}>
             {error && (
-              <div style={{ background: '#fef2f2', border: '1px solid #fca5a5', borderRadius: '10px', padding: '12px', color: '#b91c1c', fontSize: '13px', marginBottom: '16px' }}>
+              <div className="bg-[#fef2f2] border border-[#fca5a5] rounded-[10px] p-3 text-[#b91c1c] text-[13px] mb-4">
                 {error}
               </div>
             )}
             {['New Password', 'Confirm Password'].map((label, i) => (
-              <div key={label} style={{ marginBottom: '16px' }}>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#475569', marginBottom: '8px' }}>
+              <div key={label} className="mb-4">
+                <label className="block text-[12px] font-bold text-[#475569] mb-2">
                   {label.toUpperCase()}
                 </label>
                 <input
@@ -77,28 +70,22 @@ export default function ResetPasswordPage() {
                   onChange={e => i === 0 ? setNewPassword(e.target.value) : setConfirmPassword(e.target.value)}
                   placeholder="Min. 6 characters"
                   required
-                  style={{
-                    width: '100%', padding: '12px 16px',
-                    border: '1px solid #e2e8f0', borderRadius: '10px',
-                    fontSize: '14px', fontFamily: 'Inter, sans-serif', outline: 'none',
-                    boxSizing: 'border-box',
-                  }}
+                  className="w-full py-3 px-4 border border-[#e2e8f0] rounded-[10px] text-[14px] font-sans text-black bg-white box-border focus:outline-none focus:ring-0 focus:border-[#e2e8f0]"
                 />
               </div>
             ))}
-            <button type="submit" disabled={loading || !token} style={{
-              width: '100%', padding: '13px',
-              background: 'linear-gradient(135deg, #4f46e5, #3b82f6)',
-              color: '#fff', border: 'none', borderRadius: '10px',
-              fontSize: '14px', fontWeight: 700, cursor: 'pointer',
-            }}>
+            <button
+              type="submit"
+              disabled={loading || !token}
+              className="w-full p-[13px] bg-[linear-gradient(135deg,#4f46e5,#3b82f6)] text-white border-0 rounded-[10px] text-[14px] font-bold cursor-pointer"
+            >
               {loading ? 'Resetting...' : '🔑 Reset Password'}
             </button>
           </form>
         )}
 
-        <p style={{ textAlign: 'center', marginTop: '20px', fontSize: '13px', color: '#64748b' }}>
-          <Link to="/login" style={{ color: '#6366f1', fontWeight: 600 }}>← Back to Login</Link>
+        <p className="text-center mt-5 text-[13px] text-[#64748b]">
+          <Link to="/login" className="text-[#6366f1] font-semibold">← Back to Login</Link>
         </p>
       </div>
     </div>

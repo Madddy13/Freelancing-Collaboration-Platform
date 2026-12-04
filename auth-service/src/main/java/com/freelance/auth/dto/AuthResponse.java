@@ -9,7 +9,6 @@ public class AuthResponse {
     private String lastName;
     private String role;
 
-    // Default constructor required for Jackson JSON serialization
     public AuthResponse() {}
 
     public AuthResponse(String token, Long userId, String email, String firstName, String lastName, String role) {

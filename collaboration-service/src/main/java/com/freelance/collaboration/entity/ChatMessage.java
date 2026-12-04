@@ -26,9 +26,9 @@ public class ChatMessage {
     @Column(nullable = false)
     private MessageType messageType = MessageType.TEXT;
 
-    private String fileUrl;    // URL to uploaded file
-    private String fileName;   // Original filename
-    private Long fileSize;     // Bytes
+    private String fileUrl;
+    private String fileName;
+    private Long fileSize;
 
     private LocalDateTime sentAt = LocalDateTime.now();
 

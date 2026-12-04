@@ -29,7 +29,6 @@ public class UserProfileController {
         this.certificationRepository = certificationRepository;
     }
 
-    // ── GET profile by userId ──
     @GetMapping("/profile/{userId}")
     public ResponseEntity<?> getProfile(@PathVariable Long userId) {
         return userRepository.findById(userId)
@@ -37,7 +36,6 @@ public class UserProfileController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    // ── UPDATE profile fields ──
     @PutMapping("/profile/{userId}")
     public ResponseEntity<?> updateProfile(@PathVariable Long userId,
                                            @RequestBody Map<String, Object> updates) {
@@ -65,7 +63,6 @@ public class UserProfileController {
         return ResponseEntity.ok(userRepository.save(user));
     }
 
-    // ── UPLOAD avatar ──
     @PostMapping("/avatar/{userId}")
     public ResponseEntity<?> uploadAvatar(@PathVariable Long userId,
                                           @RequestParam("file") MultipartFile file) {
@@ -90,7 +87,6 @@ public class UserProfileController {
         }
     }
 
-    // ── UPLOAD certification PDF document ──
     @PostMapping("/certifications/upload")
     public ResponseEntity<?> uploadCertificationPdf(@RequestParam("file") MultipartFile file) {
         try {
@@ -110,13 +106,11 @@ public class UserProfileController {
         }
     }
 
-    // ── GET certifications ──
     @GetMapping("/certifications/{userId}")
     public ResponseEntity<?> getCertifications(@PathVariable Long userId) {
         return ResponseEntity.ok(certificationRepository.findByUserId(userId));
     }
 
-    // ── ADD certification ──
     @PostMapping("/certifications/{userId}")
     public ResponseEntity<?> addCertification(@PathVariable Long userId,
                                                @RequestBody Certification cert) {
@@ -124,7 +118,6 @@ public class UserProfileController {
         return ResponseEntity.ok(certificationRepository.save(cert));
     }
 
-    // ── UPDATE certification ──
     @PutMapping("/certifications/{certId}")
     public ResponseEntity<?> updateCertification(@PathVariable Long certId,
                                                   @RequestBody Certification updated) {
@@ -141,7 +134,6 @@ public class UserProfileController {
         return ResponseEntity.ok(certificationRepository.save(cert));
     }
 
-    // ── DELETE certification ──
     @DeleteMapping("/certifications/{certId}")
     public ResponseEntity<?> deleteCertification(@PathVariable Long certId) {
         certificationRepository.deleteById(certId);

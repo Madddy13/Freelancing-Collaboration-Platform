@@ -27,35 +27,31 @@ export default function MyProjectsPage() {
     try {
       let list = [];
 
-      // 1. Primary: /projects/my-projects?clientId=${userId}
       try {
         const res = await API.get(`/projects/my-projects?clientId=${userId}`);
         if (Array.isArray(res.data) && res.data.length > 0) {
           list = res.data;
         }
-      } catch { /* fallback to tier 2 */ }
+      } catch {}
 
-      // 2. Secondary: /projects/client/${userId}
       if (list.length === 0) {
         try {
           const fallbackRes = await API.get(`/projects/client/${userId}`);
           if (Array.isArray(fallbackRes.data) && fallbackRes.data.length > 0) {
             list = fallbackRes.data;
           }
-        } catch { /* fallback to tier 3 */ }
+        } catch {}
       }
 
-      // 3. Tertiary: Fetch all projects and filter by clientId
       if (list.length === 0) {
         try {
           const allRes = await API.get('/projects');
           if (Array.isArray(allRes.data)) {
             list = allRes.data.filter(p => String(p.clientId) === String(userId));
           }
-        } catch { /* ignore */ }
+        } catch {}
       }
 
-      // Filter for active projects (OPEN, IN_PROGRESS, or null/unspecified status)
       const active = list.filter(p => !p.status || p.status === 'OPEN' || p.status === 'IN_PROGRESS');
       setProjects(active);
     } catch (err) {
@@ -82,109 +78,120 @@ export default function MyProjectsPage() {
     !search || p.title?.toLowerCase().includes(search.toLowerCase()) || p.category?.toLowerCase().includes(search.toLowerCase())
   );
 
+  const actBtnClass =
+    'py-1.5 px-3 bg-[#0D0E15] text-[#9CA3AF] border border-[#2D2D3F] rounded-[8px] text-[12px] font-semibold no-underline transition-all duration-200 hover:bg-[rgba(124,58,237,0.2)] hover:text-[#A855F7] hover:border-[#7C3AED]';
+  const postBtnClass =
+    'py-[11px] px-[22px] bg-[linear-gradient(135deg,#7C3AED,#6366F1)] text-[#F9FAFB] rounded-[10px] text-[14px] font-bold no-underline inline-block shadow-[0_4px_16px_rgba(124,58,237,0.4)]';
+
   return (
-    <div style={{ fontFamily: 'Inter, sans-serif', width: '100%' }}>
-      <style>{`
-        @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-        @keyframes shimmer{0%{background-position:-600px 0}100%{background-position:600px 0}}
-        .my-proj-card{animation:fadeUp 0.35s ease both;transition:all 0.2s ease !important;}
-        .my-proj-card:hover{transform:translateY(-3px) !important;border-color:rgba(124,58,237,0.4) !important;box-shadow:0 12px 32px rgba(0,0,0,0.4) !important;}
-        .action-btn:hover{background:rgba(124,58,237,0.2) !important;color:#A855F7 !important;border-color:#7C3AED !important;}
-        .skeleton{background:linear-gradient(90deg,#13141C 25%,#1A1B26 50%,#13141C 75%);background-size:600px 100%;animation:shimmer 1.6s infinite;border-radius:16px;}
-        .toast-n{position:fixed;top:80px;right:24px;z-index:9999;background:#1A1B26;border:1px solid #2D2D3F;color:#F9FAFB;padding:14px 22px;border-radius:12px;font-size:14px;font-weight:600;box-shadow:0 8px 32px rgba(0,0,0,0.5);}
-        .refresh-btn:hover{background:rgba(124,58,237,0.15) !important;color:#A855F7 !important;}
-      `}</style>
-
-      {toast && <div className="toast-n">{toast}</div>}
-
-      {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '16px', marginBottom: '24px' }}>
-        <div>
-          <h1 style={s.pageTitle}>My Active Projects</h1>
-          <p style={s.pageSub}>Projects posted by you that are currently active</p>
+    <div className="font-sans w-full">
+      {toast && (
+        <div className="fixed top-20 right-6 z-[9999] bg-[#1A1B26] border border-[#2D2D3F] text-[#F9FAFB] py-3.5 px-[22px] rounded-[12px] text-[14px] font-semibold shadow-[0_8px_32px_rgba(0,0,0,0.5)]">
+          {toast}
         </div>
-        <div style={{ display: 'flex', gap: '10px' }}>
+      )}
+
+      <div className="flex justify-between items-end flex-wrap gap-4 mb-6">
+        <div>
+          <h1 className="text-[26px] font-extrabold text-[#F9FAFB] m-0 mb-1 tracking-[-0.3px]">
+            My Active Projects
+          </h1>
+          <p className="text-[14px] text-[#6B7280] m-0">
+            Projects posted by you that are currently active
+          </p>
+        </div>
+        <div className="flex gap-2.5">
           <button
             onClick={fetchMyActiveProjects}
-            className="refresh-btn"
-            style={s.refreshBtn}
+            className="py-[11px] px-[18px] bg-[#13141C] border border-[#2D2D3F] text-[#9CA3AF] rounded-[10px] text-[13px] font-semibold cursor-pointer font-sans transition-all duration-200 hover:bg-[rgba(124,58,237,0.15)] hover:text-[#A855F7]"
           >
             🔄 Refresh
           </button>
-          <Link to="/create-project" style={s.postBtn}>✚ Post New Project</Link>
+          <Link to="/create-project" className={postBtnClass}>✚ Post New Project</Link>
         </div>
       </div>
 
-      {/* Toolbar */}
-      <div style={{ marginBottom: '24px', display: 'flex', gap: '12px' }}>
-        <div style={s.searchWrap}>
-          <span style={{ color: '#6B7280' }}>🔍</span>
+      <div className="mb-6 flex gap-3">
+        <div className="flex items-center gap-2 bg-[#13141C] border-[1.5px] border-[#2D2D3F] rounded-[10px] py-[9px] px-3.5 flex-1">
+          <span className="text-[#6B7280]">🔍</span>
           <input
             placeholder="Search your active projects..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            style={s.searchInput}
+            className="border-0 outline-none focus:outline-none focus:ring-0 p-0 text-[14px] font-sans text-[#F9FAFB] w-full bg-transparent"
           />
         </div>
       </div>
 
-      {/* Grid */}
       {loading ? (
-        <div style={s.grid}>
-          {[1, 2, 3].map(i => <div key={i} className="skeleton" style={{ height: '260px' }} />)}
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(340px,1fr))] gap-5">
+          {[1, 2, 3].map(i => (
+            <div
+              key={i}
+              className="h-[260px] bg-[linear-gradient(90deg,#13141C_25%,#1A1B26_50%,#13141C_75%)] bg-[length:600px_100%] animate-shimmer-slow rounded-[16px]"
+            />
+          ))}
         </div>
       ) : filtered.length === 0 ? (
-        <Card padding="60px" style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: '48px', marginBottom: '12px' }}>📁</div>
-          <h3 style={{ color: '#F9FAFB', margin: '0 0 8px' }}>No active projects found</h3>
-          <p style={{ color: '#6B7280', margin: '0 0 20px' }}>You haven't posted any active projects yet.</p>
-          <Link to="/create-project" style={s.postBtn}>✚ Post a Project</Link>
+        <Card padding="60px" className="text-center">
+          <div className="text-[48px] mb-3">📁</div>
+          <h3 className="text-[#F9FAFB] m-0 mb-2">No active projects found</h3>
+          <p className="text-[#6B7280] m-0 mb-5">You haven't posted any active projects yet.</p>
+          <Link to="/create-project" className={postBtnClass}>✚ Post a Project</Link>
         </Card>
       ) : (
-        <div style={s.grid}>
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(340px,1fr))] gap-5">
           {filtered.map(p => (
-            <div key={p.id} className="my-proj-card" style={s.card}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div
+              key={p.id}
+              className="animate-fade-up-sm bg-[#13141C] rounded-[16px] p-[22px] border border-[#2D2D3F] flex flex-col gap-2.5 transition-all duration-200 hover:-translate-y-[3px] hover:border-[rgba(124,58,237,0.4)] hover:shadow-[0_12px_32px_rgba(0,0,0,0.4)]"
+            >
+              <div className="flex justify-between items-center">
                 <Badge color={p.projectType === 'TEAM' ? 'purple' : 'blue'}>
                   {p.projectType === 'TEAM' ? '👥 Team Project' : '👤 Individual Job'}
                 </Badge>
-                <span style={{ fontSize: '18px', fontWeight: 800, color: '#34D399' }}>₹{p.budget}</span>
+                <span className="text-[18px] font-extrabold text-[#34D399]">₹{p.budget}</span>
               </div>
 
-              <h3 style={s.cardTitle}>{p.title}</h3>
-              <p style={s.cardSub}>{p.category || 'General'} · Deadline: {p.deadline || 'Flexible'}</p>
-              <p style={s.cardDesc}>{p.description}</p>
+              <h3 className="text-[16px] font-bold text-[#F9FAFB] m-0">{p.title}</h3>
+              <p className="text-[12px] text-[#6B7280] m-0">
+                {p.category || 'General'} · Deadline: {p.deadline || 'Flexible'}
+              </p>
+              <p className="text-[13px] text-[#9CA3AF] leading-[1.5] m-0 line-clamp-2">
+                {p.description}
+              </p>
 
-              {/* Roles Summary for Team */}
               {p.projectType === 'TEAM' && p.roleRequirements?.length > 0 && (
-                <div style={s.rolesBox}>
+                <div className="flex flex-wrap gap-1.5 bg-[#0D0E15] p-2.5 rounded-[10px] border border-[#2D2D3F]">
                   {p.roleRequirements.map(r => (
-                    <span key={r.id} style={s.roleChip}>
+                    <span
+                      key={r.id}
+                      className="text-[11px] font-semibold text-[#A855F7] bg-[rgba(124,58,237,0.1)] py-[3px] px-2 rounded-[6px]"
+                    >
                       {r.roleName}: {r.filledSlots}/{r.totalSlots} Hired
                     </span>
                   ))}
                 </div>
               )}
 
-              {/* Actions */}
-              <div style={s.cardFooter}>
-                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                  <Link to={`/manage-applicants/${p.id}`} className="action-btn" style={s.actBtn}>
+              <div className="flex justify-between items-center pt-3 border-t border-[#2D2D3F] mt-auto">
+                <div className="flex gap-2 flex-wrap">
+                  <Link to={`/manage-applicants/${p.id}`} className={actBtnClass}>
                     👥 Applicants
                   </Link>
-                  <Link to={`/team/${p.id}`} className="action-btn" style={s.actBtn}>
+                  <Link to={`/team/${p.id}`} className={actBtnClass}>
                     🤝 Team
                   </Link>
-                  <Link to={`/chat/${p.id}`} className="action-btn" style={s.actBtn}>
+                  <Link to={`/chat/${p.id}`} className={actBtnClass}>
                     💬 Chat
                   </Link>
-                  <Link to={`/kanban/${p.id}`} className="action-btn" style={s.actBtn}>
+                  <Link to={`/kanban/${p.id}`} className={actBtnClass}>
                     📌 Board
                   </Link>
                 </div>
                 <button
                   onClick={() => handleMarkCompleted(p.id)}
-                  style={s.completeBtn}
+                  className="py-1.5 px-3.5 bg-[rgba(16,185,129,0.15)] text-[#34D399] border border-[rgba(16,185,129,0.3)] rounded-[8px] text-[12px] font-bold cursor-pointer font-sans"
                   title="Mark project as completed"
                 >
                   ✓ Complete
@@ -197,22 +204,3 @@ export default function MyProjectsPage() {
     </div>
   );
 }
-
-const s = {
-  pageTitle: { fontSize: '26px', fontWeight: 800, color: '#F9FAFB', margin: '0 0 4px', letterSpacing: '-0.3px' },
-  pageSub: { fontSize: '14px', color: '#6B7280', margin: 0 },
-  postBtn: { padding: '11px 22px', background: 'linear-gradient(135deg,#7C3AED,#6366F1)', color: '#F9FAFB', borderRadius: '10px', fontSize: '14px', fontWeight: 700, textDecoration: 'none', display: 'inline-block', boxShadow: '0 4px 16px rgba(124,58,237,0.4)' },
-  refreshBtn: { padding: '11px 18px', background: '#13141C', border: '1px solid #2D2D3F', color: '#9CA3AF', borderRadius: '10px', fontSize: '13px', fontWeight: 600, cursor: 'pointer', fontFamily: 'Inter, sans-serif', transition: 'all 0.2s' },
-  searchWrap: { display: 'flex', alignItems: 'center', gap: '8px', background: '#13141C', border: '1.5px solid #2D2D3F', borderRadius: '10px', padding: '9px 14px', flex: 1 },
-  searchInput: { border: 'none', outline: 'none', fontSize: '14px', fontFamily: 'Inter, sans-serif', color: '#F9FAFB', width: '100%', background: 'transparent' },
-  grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(340px,1fr))', gap: '20px' },
-  card: { background: '#13141C', borderRadius: '16px', padding: '22px', border: '1px solid #2D2D3F', display: 'flex', flexDirection: 'column', gap: '10px' },
-  cardTitle: { fontSize: '16px', fontWeight: 700, color: '#F9FAFB', margin: 0 },
-  cardSub: { fontSize: '12px', color: '#6B7280', margin: 0 },
-  cardDesc: { fontSize: '13px', color: '#9CA3AF', lineHeight: 1.5, margin: 0, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' },
-  rolesBox: { display: 'flex', flexWrap: 'wrap', gap: '6px', background: '#0D0E15', padding: '10px', borderRadius: '10px', border: '1px solid #2D2D3F' },
-  roleChip: { fontSize: '11px', fontWeight: 600, color: '#A855F7', background: 'rgba(124,58,237,0.1)', padding: '3px 8px', borderRadius: '6px' },
-  cardFooter: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '12px', borderTop: '1px solid #2D2D3F', marginTop: 'auto' },
-  actBtn: { padding: '6px 12px', background: '#0D0E15', color: '#9CA3AF', border: '1px solid #2D2D3F', borderRadius: '8px', fontSize: '12px', fontWeight: 600, textDecoration: 'none', transition: 'all 0.2s' },
-  completeBtn: { padding: '6px 14px', background: 'rgba(16,185,129,0.15)', color: '#34D399', border: '1px solid rgba(16,185,129,0.3)', borderRadius: '8px', fontSize: '12px', fontWeight: 700, cursor: 'pointer', fontFamily: 'Inter, sans-serif' },
-};

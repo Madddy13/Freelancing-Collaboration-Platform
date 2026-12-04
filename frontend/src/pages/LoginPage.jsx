@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import API from '../api/axiosInstance';
 import { useNavigate, Link } from 'react-router-dom';
 
-// Professional SVG Icons
 const MailIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B7280" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <rect x="2" y="4" width="20" height="16" rx="2"></rect>
@@ -91,229 +90,144 @@ export default function LoginPage() {
   };
 
   return (
-    <div style={s.page}>
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-        @keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
-        @keyframes spin{to{transform:rotate(360deg)}}
-        .login-card{animation:fadeUp 0.5s ease both;}
-        .inp:focus{border-color:#7C3AED !important;box-shadow:0 0 0 3px rgba(124,58,237,0.2) !important;background:#0D0E15 !important;}
-        .login-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 28px rgba(124,58,237,0.55) !important;}
-        .login-btn{transition:all 0.2s ease !important;}
-        body{background:#090A0F !important;}
-      `}</style>
+    <div className="min-h-screen w-full flex font-sans bg-[#090A0F] relative overflow-x-hidden">
+      <div className="fixed -top-[10%] left-[20%] w-[60vw] h-[50vh] bg-[radial-gradient(ellipse,rgba(124,58,237,0.1)_0%,transparent_70%)] pointer-events-none z-0" />
+      <div className="fixed bottom-[5%] right-[5%] w-[30vw] h-[30vh] bg-[radial-gradient(ellipse,rgba(99,102,241,0.07)_0%,transparent_70%)] pointer-events-none z-0" />
 
-      {/* Ambient glow */}
-      <div style={{ position:'fixed', top:'-10%', left:'20%', width:'60vw', height:'50vh', background:'radial-gradient(ellipse,rgba(124,58,237,0.1) 0%,transparent 70%)', pointerEvents:'none', zIndex:0 }} />
-      <div style={{ position:'fixed', bottom:'5%', right:'5%', width:'30vw', height:'30vh', background:'radial-gradient(ellipse,rgba(99,102,241,0.07) 0%,transparent 70%)', pointerEvents:'none', zIndex:0 }} />
-
-      {/* LEFT PANEL */}
-      <div style={s.left}>
-        <div style={s.leftContent}>
-          <div style={s.logo}>
-            <div style={s.logoIcon}><RocketIcon /></div>
-            <span style={s.logoText}>Collab<span style={{ color:'#7C3AED' }}>Lance</span></span>
+      <div className="flex-1 flex items-center justify-center py-[60px] px-[5%] relative z-[1]">
+        <div className="max-w-[480px] w-full">
+          <div className="flex items-center gap-3 mb-11">
+            <div className="w-11 h-11 rounded-[12px] bg-[linear-gradient(135deg,#7C3AED,#6366F1)] flex items-center justify-center shadow-[0_4px_16px_rgba(124,58,237,0.5)]">
+              <RocketIcon />
+            </div>
+            <span className="text-[22px] font-extrabold text-[#F9FAFB] tracking-[-0.5px]">
+              Collab<span className="text-[#7C3AED]">Lance</span>
+            </span>
           </div>
-          <h1 style={s.heroText}>
+          <h1 className="text-[42px] font-extrabold text-[#F9FAFB] leading-[1.15] m-0 mb-5 tracking-[-1px] whitespace-pre-line">
             The Future of{'\n'}
-            <span style={{ background:'linear-gradient(135deg,#A855F7,#6366F1)', WebkitBackgroundClip:'text', WebkitTextFillColor:'transparent', display:'block' }}>
+            <span className="bg-[linear-gradient(135deg,#A855F7,#6366F1)] bg-clip-text text-transparent block">
               Freelance Work
             </span>
           </h1>
-          <p style={s.heroSub}>Connect with world-class talent, manage projects seamlessly, and build teams — all in one obsidian-dark workspace.</p>
+          <p className="text-[15px] text-[#6B7280] leading-[1.7] m-0 mb-10">
+            Connect with world-class talent, manage projects seamlessly, and build teams — all in one obsidian-dark workspace.
+          </p>
 
-          <div style={s.statsRow}>
+          <div className="flex gap-4 mb-9">
             {[['12K+','Freelancers'],['3K+','Projects'],['98%','Success Rate']].map(([val,lab]) => (
-              <div key={lab} style={s.stat}>
-                <div style={s.statVal}>{val}</div>
-                <div style={s.statLab}>{lab}</div>
+              <div
+                key={lab}
+                className="bg-[rgba(124,58,237,0.08)] border border-[rgba(124,58,237,0.2)] rounded-[12px] py-3.5 px-[18px] flex-1"
+              >
+                <div className="text-[22px] font-extrabold text-[#A855F7] leading-none">{val}</div>
+                <div className="text-[11px] text-[#6B7280] mt-1 uppercase tracking-[0.5px]">{lab}</div>
               </div>
             ))}
           </div>
 
-          <div style={s.featuresList}>
+          <div className="flex flex-col gap-3">
             {[
               [<BoltIcon key="bolt"/>, 'Instant Matching'],
               [<ShieldIcon key="shield"/>, 'Secure Payments'],
               [<GlobeIcon key="globe"/>, 'Global Talent']
             ].map(([icon,txt]) => (
-              <div key={txt} style={s.featureRow}>
-                <div style={s.featureIcon}>{icon}</div>
-                <span style={{ color:'#9CA3AF', fontSize:'14px' }}>{txt}</span>
+              <div key={txt} className="flex items-center gap-3">
+                <div className="w-[34px] h-[34px] rounded-[8px] bg-[rgba(124,58,237,0.1)] flex items-center justify-center shrink-0">
+                  {icon}
+                </div>
+                <span className="text-[#9CA3AF] text-[14px]">{txt}</span>
               </div>
             ))}
           </div>
         </div>
       </div>
 
-      {/* RIGHT PANEL */}
-      <div style={s.right}>
-        <div className="login-card" style={s.card}>
-          <div style={{ marginBottom:'28px' }}>
-            <h2 style={s.cardTitle}>Welcome Back</h2>
-            <p style={s.cardSub}>Sign in to your workspace to continue</p>
+      <div className="flex-1 max-w-[600px] flex items-center justify-center py-12 px-[5%] border-l border-[#2D2D3F] bg-[rgba(13,14,21,0.6)] backdrop-blur-[20px] relative z-[1]">
+        <div className="animate-fade-up-lg bg-[#13141C] border border-[#2D2D3F] rounded-[24px] p-10 w-full max-w-[480px] shadow-[0_8px_40px_rgba(0,0,0,0.5)]">
+          <div className="mb-7">
+            <h2 className="text-[24px] font-extrabold text-[#F9FAFB] m-0 mb-1 tracking-[-0.3px]">Welcome Back</h2>
+            <p className="text-[14px] text-[#6B7280] m-0">Sign in to your workspace to continue</p>
           </div>
 
           {error && (
-            <div style={s.errorBox}>
-              <span style={{ color: '#EF4444', fontWeight: 'bold' }}>!</span> {error}
+            <div className="bg-[rgba(239,68,68,0.1)] border border-[rgba(239,68,68,0.25)] text-[#F87171] rounded-[10px] py-3 px-3.5 text-[13px] flex items-center gap-2 mb-1">
+              <span className="text-[#EF4444] font-bold">!</span> {error}
             </div>
           )}
 
-          <form onSubmit={handleLogin} style={{ display:'flex', flexDirection:'column', gap:'16px' }}>
-            {/* Email */}
+          <form onSubmit={handleLogin} className="flex flex-col gap-4">
             <div>
-              <label style={s.label}>Email Address</label>
-              <div style={{ position:'relative' }}>
-                <span style={s.inputIcon}><MailIcon /></span>
+              <label className="block text-[11px] font-bold text-[#6B7280] uppercase tracking-[0.5px] mb-1.5">
+                Email Address
+              </label>
+              <div className="relative">
+                <span className="absolute left-[13px] top-1/2 -translate-y-1/2 flex items-center pointer-events-none z-[1]">
+                  <MailIcon />
+                </span>
                 <input
-                  className="inp"
                   type="email"
                   value={email}
                   onChange={e => setEmail(e.target.value)}
                   placeholder="you@example.com"
                   required
-                  style={s.input}
+                  className="w-full py-3 pr-3.5 pl-10 bg-[#0D0E15] border-[1.5px] border-[#2D2D3F] rounded-[10px] text-[#F9FAFB] text-[14px] font-sans outline-none focus:outline-none focus:ring-0 focus:border-[#7C3AED] focus:shadow-[0_0_0_3px_rgba(124,58,237,0.2)] focus:bg-[#0D0E15] transition-all duration-200 box-border"
                 />
               </div>
             </div>
 
-            {/* Password */}
             <div>
-              <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'6px' }}>
-                <label style={s.label}>Password</label>
-                <Link to="/forgot-password" style={{ fontSize:'12px', color:'#7C3AED', fontWeight:600 }}>Forgot password?</Link>
+              <div className="flex justify-between items-center mb-1.5">
+                <label className="block text-[11px] font-bold text-[#6B7280] uppercase tracking-[0.5px] mb-1.5">
+                  Password
+                </label>
+                <Link to="/forgot-password" className="text-[12px] text-[#7C3AED] font-semibold">
+                  Forgot password?
+                </Link>
               </div>
-              <div style={{ position:'relative' }}>
-                <span style={s.inputIcon}><LockIcon /></span>
+              <div className="relative">
+                <span className="absolute left-[13px] top-1/2 -translate-y-1/2 flex items-center pointer-events-none z-[1]">
+                  <LockIcon />
+                </span>
                 <input
-                  className="inp"
                   type={showPwd ? 'text' : 'password'}
                   value={password}
                   onChange={e => setPassword(e.target.value)}
                   placeholder="••••••••"
                   required
-                  style={{ ...s.input, paddingRight:'42px' }}
+                  className="w-full py-3 pr-[42px] pl-10 bg-[#0D0E15] border-[1.5px] border-[#2D2D3F] rounded-[10px] text-[#F9FAFB] text-[14px] font-sans outline-none focus:outline-none focus:ring-0 focus:border-[#7C3AED] focus:shadow-[0_0_0_3px_rgba(124,58,237,0.2)] focus:bg-[#0D0E15] transition-all duration-200 box-border"
                 />
-                <button type="button" onClick={() => setShowPwd(!showPwd)} style={s.eyeBtn} title={showPwd ? "Hide Password" : "Show Password"}>
+                <button
+                  type="button"
+                  onClick={() => setShowPwd(!showPwd)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 bg-transparent border-0 cursor-pointer flex items-center p-0"
+                  title={showPwd ? "Hide Password" : "Show Password"}
+                >
                   {showPwd ? <EyeOffIcon /> : <EyeIcon />}
                 </button>
               </div>
             </div>
 
             <button
-              className="login-btn"
               type="submit"
               disabled={loading}
-              style={{ ...s.submitBtn, opacity: loading ? 0.7 : 1, cursor: loading ? 'not-allowed' : 'pointer' }}
+              className={`w-full p-3.5 bg-[linear-gradient(135deg,#7C3AED,#6366F1)] text-[#F9FAFB] border-0 rounded-[10px] text-[15px] font-bold font-sans flex items-center justify-center gap-2 shadow-[0_4px_16px_rgba(124,58,237,0.4)] transition-all duration-200 hover:enabled:-translate-y-0.5 hover:enabled:shadow-[0_8px_28px_rgba(124,58,237,0.55)] ${
+                loading ? 'opacity-70 cursor-not-allowed' : 'opacity-100 cursor-pointer'
+              }`}
             >
               {loading
-                ? <><span style={s.spinner} /> Signing in...</>
+                ? <><span className="inline-block w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin-fast" /> Signing in...</>
                 : 'Sign In'
               }
             </button>
           </form>
 
-          <p style={{ textAlign:'center', marginTop: '20px', fontSize:'14px', color:'#6B7280' }}>
+          <p className="text-center mt-5 text-[14px] text-[#6B7280]">
             Don't have an account?{' '}
-            <Link to="/register" style={{ color:'#A855F7', fontWeight:700 }}>Create Account</Link>
+            <Link to="/register" className="text-[#A855F7] font-bold">Create Account</Link>
           </p>
         </div>
       </div>
     </div>
   );
 }
-
-const s = {
-  page: {
-    minHeight:'100vh',
-    width:'100%',
-    display:'flex',
-    fontFamily:'Inter, sans-serif',
-    background:'#090A0F',
-    position:'relative',
-    overflowX:'hidden',
-  },
-  left: {
-    flex: 1,
-    display:'flex', alignItems:'center', justifyContent:'center',
-    padding:'60px 5%',
-    position:'relative', zIndex:1,
-  },
-  leftContent: { maxWidth:'480px', width:'100%' },
-  logo: { display:'flex', alignItems:'center', gap:'12px', marginBottom:'44px' },
-  logoIcon: {
-    width:'44px', height:'44px', borderRadius:'12px',
-    background:'linear-gradient(135deg,#7C3AED,#6366F1)',
-    display:'flex', alignItems:'center', justifyContent:'center',
-    boxShadow:'0 4px 16px rgba(124,58,237,0.5)',
-  },
-  logoText: { fontSize:'22px', fontWeight:800, color:'#F9FAFB', letterSpacing:'-0.5px' },
-  heroText: {
-    fontSize:'42px', fontWeight:800, color:'#F9FAFB',
-    lineHeight:1.15, margin:'0 0 20px', letterSpacing:'-1px',
-    whiteSpace:'pre-line',
-  },
-  heroSub: { fontSize:'15px', color:'#6B7280', lineHeight:1.7, margin:'0 0 40px' },
-  statsRow: { display:'flex', gap:'16px', marginBottom:'36px' },
-  stat: {
-    background:'rgba(124,58,237,0.08)',
-    border:'1px solid rgba(124,58,237,0.2)',
-    borderRadius:'12px', padding:'14px 18px', flex:1,
-  },
-  statVal: { fontSize:'22px', fontWeight:800, color:'#A855F7', lineHeight:1 },
-  statLab: { fontSize:'11px', color:'#6B7280', marginTop:'4px', textTransform:'uppercase', letterSpacing:'0.5px' },
-  featuresList: { display:'flex', flexDirection:'column', gap:'12px' },
-  featureRow: { display:'flex', alignItems:'center', gap:'12px' },
-  featureIcon: {
-    width:'34px', height:'34px', borderRadius:'8px',
-    background:'rgba(124,58,237,0.1)',
-    display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0,
-  },
-  right: {
-    flex: 1,
-    maxWidth:'600px',
-    display:'flex', alignItems:'center', justifyContent:'center',
-    padding:'48px 5%',
-    borderLeft:'1px solid #2D2D3F',
-    background:'rgba(13,14,21,0.6)',
-    backdropFilter:'blur(20px)',
-    position:'relative', zIndex:1,
-  },
-  card: {
-    background:'#13141C', border:'1px solid #2D2D3F',
-    borderRadius:'24px', padding:'40px',
-    width:'100%', maxWidth:'480px',
-    boxShadow:'0 8px 40px rgba(0,0,0,0.5)',
-  },
-  cardTitle: { fontSize:'24px', fontWeight:800, color:'#F9FAFB', margin:'0 0 4px', letterSpacing:'-0.3px' },
-  cardSub: { fontSize:'14px', color:'#6B7280', margin:0 },
-  errorBox: {
-    background:'rgba(239,68,68,0.1)', border:'1px solid rgba(239,68,68,0.25)',
-    color:'#F87171', borderRadius:'10px', padding:'12px 14px',
-    fontSize:'13px', display:'flex', alignItems:'center', gap:'8px', marginBottom:'4px',
-  },
-  label: { display:'block', fontSize:'11px', fontWeight:700, color:'#6B7280', textTransform:'uppercase', letterSpacing:'0.5px', marginBottom:'6px' },
-  inputIcon: { position:'absolute', left:'13px', top:'50%', transform:'translateY(-50%)', display:'flex', alignItems:'center', pointerEvents:'none', zIndex:1 },
-  input: {
-    width:'100%', padding:'12px 14px 12px 40px',
-    background:'#0D0E15', border:'1.5px solid #2D2D3F',
-    borderRadius:'10px', color:'#F9FAFB', fontSize:'14px',
-    fontFamily:'Inter, sans-serif', outline:'none',
-    transition:'all 0.2s', boxSizing:'border-box',
-  },
-  eyeBtn: { position:'absolute', right:'12px', top:'50%', transform:'translateY(-50%)', background:'none', border:'none', cursor:'pointer', display:'flex', alignItems:'center', padding:0 },
-  submitBtn: {
-    width:'100%', padding:'14px',
-    background:'linear-gradient(135deg,#7C3AED,#6366F1)',
-    color:'#F9FAFB', border:'none', borderRadius:'10px',
-    fontSize:'15px', fontWeight:700, fontFamily:'Inter, sans-serif',
-    display:'flex', alignItems:'center', justifyContent:'center', gap:'8px',
-    boxShadow:'0 4px 16px rgba(124,58,237,0.4)',
-  },
-  spinner: {
-    display:'inline-block', width:'16px', height:'16px',
-    border:'2px solid rgba(255,255,255,0.2)', borderTopColor:'#fff',
-    borderRadius:'50%', animation:'spin 0.7s linear infinite',
-  },
-};

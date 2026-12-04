@@ -8,7 +8,6 @@ const API = axios.create({
   },
 });
 
-// Automatically attach JWT token and X-User-Id to every outgoing request
 API.interceptors.request.use(
   (config) => {
     const token = sessionStorage.getItem('token');
@@ -26,7 +25,6 @@ API.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Global response interceptor for session expiration
 API.interceptors.response.use(
   (response) => response,
   (error) => {
