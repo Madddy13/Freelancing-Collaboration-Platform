@@ -50,35 +50,6 @@ Platform activity monitoring, user moderation, and category management.
 System Architecture
 The project follows a decoupled Microservices Architecture coordinated by Netflix Eureka Service Registry and unified under Spring Cloud API Gateway:
 
-
-                                  +-----------------------+
-                                  |     React Frontend    |
-                                  |   (http://localhost)  |
-                                  +-----------+-----------+
-                                              |
-                                              v
-                                   +--------------------+
-                                   | Spring API Gateway |
-                                   |    (Port 8080)     |
-                                   +---------+----------+
-                                             |
-           +---------------------------------+---------------------------------+
-           |                                 |                                 |
-           v                                 v                                 v
-+--------------------+            +--------------------+            +--------------------+
-|    Auth Service    |            |  Project Service   |            | Collaboration Svc  |
-|    (Port 8081)     |            |    (Port 8082)     |            |    (Port 8083)     |
-+---------+----------+            +---------+----------+            +---------+----------+
-          |                                 |                                 |
-          +---------------------------------+---------------------------------+
-                                            |
-                                            v
-                                 +--------------------+
-                                 | Eureka Discovery   |
-                                 |    (Port 8761)     |
-                                 +--------------------+
-
-                                 
 =>Microservices Breakdown
 Service	Port	Description
 Eureka Server	8761	Service Registry & Discovery Server
