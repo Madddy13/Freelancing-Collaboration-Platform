@@ -19,12 +19,12 @@ public class ProjectService {
     private final TeamMemberRepository teamMemberRepository;
     private final ProjectRoleRequirementRepository roleRequirementRepository;
     private final RestTemplate restTemplate;
-
     public ProjectService(ProjectRepository projectRepository,
                           ApplicationRepository applicationRepository,
                           TeamRepository teamRepository,
                           TeamMemberRepository teamMemberRepository,
-                          ProjectRoleRequirementRepository roleRequirementRepository) {
+                          ProjectRoleRequirementRepository roleRequirementRepository)
+    {
         this.projectRepository = projectRepository;
         this.applicationRepository = applicationRepository;
         this.teamRepository = teamRepository;
@@ -32,8 +32,10 @@ public class ProjectService {
         this.roleRequirementRepository = roleRequirementRepository;
         this.restTemplate = new RestTemplate();
     }
-
-    public Project createProject(ProjectRequestDTO dto) {
+    
+    
+    public Project createProject(ProjectRequestDTO dto) 
+    {
         Project project = new Project();
         project.setClientId(dto.getClientId());
         project.setTitle(dto.getTitle());
@@ -42,10 +44,12 @@ public class ProjectService {
         project.setBudget(dto.getBudget());
         project.setDeadline(dto.getDeadline());
         project.setRequiredSkills(dto.getRequiredSkills());
-        project.setCategory(dto.getCategory());
 
-        if (dto.getProjectType() == ProjectType.TEAM && dto.getRoleRequirements() != null) {
-            for (RoleRequirementDTO roleDTO : dto.getRoleRequirements()) {
+        if (dto.getProjectType() == ProjectType.TEAM && dto.getRoleRequirements() != null) 
+        {
+        	
+            for (RoleRequirementDTO roleDTO : dto.getRoleRequirements()) 
+            {
                 ProjectRoleRequirement req = new ProjectRoleRequirement();
                 req.setRoleName(roleDTO.getRoleName());
                 req.setTotalSlots(roleDTO.getTotalSlots());
@@ -54,50 +58,58 @@ public class ProjectService {
                 project.getRoleRequirements().add(req);
             }
         }
-
         return projectRepository.save(project);
     }
 
-    public List<Project> getAllOpenProjects() {
+    public List<Project> getAllOpenProjects() 
+    {
         return projectRepository.findByStatus(ProjectStatus.OPEN);
     }
 
-    public List<Project> getAllProjects() {
+    public List<Project> getAllProjects() 
+    {
         return projectRepository.findAll();
     }
 
-    public Project getProjectById(Long id) {
-        return projectRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Project not found"));
+    public Project getProjectById(Long id) 
+    {
+        return projectRepository.findById(id).orElseThrow(() -> new RuntimeException("Project not found"));
     }
 
-    public List<Project> getProjectsByClient(Long clientId) {
+    public List<Project> getProjectsByClient(Long clientId) 
+    {
         return projectRepository.findByClientId(clientId);
     }
 
-    public List<Project> getProjectsByFreelancer(Long freelancerId) {
+    public List<Project> getProjectsByFreelancer(Long freelancerId) 
+    {
         Set<Long> projectIds = new LinkedHashSet<>();
 
         List<Application> apps = applicationRepository.findByFreelancerId(freelancerId);
-        for (Application app : apps) {
-            if (app.getStatus() == ApplicationStatus.ACCEPTED && app.getProjectId() != null) {
+        for (Application app : apps) 
+        {
+            if (app.getStatus() == ApplicationStatus.ACCEPTED && app.getProjectId() != null)
+            {
                 projectIds.add(app.getProjectId());
             }
         }
 
         List<TeamMember> members = teamMemberRepository.findByUserId(freelancerId);
-        for (TeamMember m : members) {
-            if (m.getTeamId() != null) {
+        for (TeamMember m : members) 
+        {
+            if (m.getTeamId() != null) 
+            {
                 teamRepository.findById(m.getTeamId()).ifPresent(t -> {
-                    if (t.getProjectId() != null) projectIds.add(t.getProjectId());
+                    if (t.getProjectId() != null) 
+                    projectIds.add(t.getProjectId());
                 });
             }
         }
 
-        if (projectIds.isEmpty()) {
+        if (projectIds.isEmpty()) 
+        {
             return List.of();
         }
-
         return projectRepository.findAllById(projectIds);
     }
 
@@ -107,13 +119,13 @@ public class ProjectService {
         return projectRepository.save(project);
     }
 
-    public Application applyToProject(Application application) {
+    public Application applyToProject(Application application) 
+    {
         if (applicationRepository.existsByFreelancerIdAndProjectId(application.getFreelancerId(), application.getProjectId())) {
             throw new RuntimeException("You have already applied to this project.");
         }
         return applicationRepository.save(application);
     }
-
     private Map<String, String> fetchUserDetails(Long userId) {
         Map<String, String> details = new HashMap<>();
         if (userId == null) return details;

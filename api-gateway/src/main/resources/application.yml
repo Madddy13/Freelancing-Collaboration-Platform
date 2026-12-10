@@ -33,7 +33,7 @@ spring:
         - id: project-service
           uri: lb://PROJECT-SERVICE
           predicates:
-            - Path=/api/projects, /api/projects/**, /api/profiles, /api/profiles/**, /api/applications, /api/applications/**, /api/categories, /api/categories/**, /api/reports, /api/reports/**
+            - Path=/api/projects, /api/projects/**, /api/profiles, /api/profiles/**, /api/applications, /api/applications/**, /api/reports, /api/reports/**
 
         - id: collaboration-service
           uri: lb://COLLABORATION-SERVICE

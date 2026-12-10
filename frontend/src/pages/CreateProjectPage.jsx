@@ -5,17 +5,11 @@ import Card from '../components/common/Card';
 import Input from '../components/common/Input';
 import Button from '../components/common/Button';
 
-const CATEGORIES = [
-  'Web Development', 'Mobile Development', 'UI/UX Design',
-  'Data Science & AI', 'DevOps & Cloud', 'Cybersecurity', 'Blockchain'
-];
-
 export default function CreateProjectPage() {
   const [projectType, setProjectType]           = useState('TEAM');
   const [title, setTitle]                       = useState('');
   const [description, setDescription]           = useState('');
   const [budget, setBudget]                     = useState('');
-  const [category, setCategory]                 = useState(CATEGORIES[0]);
   const [requiredSkills, setRequiredSkills]     = useState('');
   const [deadline, setDeadline]                 = useState('');
   const [roleRequirements, setRoleRequirements] = useState([
@@ -61,7 +55,6 @@ export default function CreateProjectPage() {
         description,
         projectType,
         budget: parseFloat(budget),
-        category,
         requiredSkills,
         deadline,
         roleRequirements: projectType === 'TEAM' ? roleRequirements : [],
@@ -130,21 +123,7 @@ export default function CreateProjectPage() {
           <div className="flex flex-col gap-[18px]">
             <Input label="Project Title *" value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Build a full-stack SaaS dashboard" required />
             <Input label="Description *" value={description} onChange={e => setDescription(e.target.value)} placeholder="Describe the project goals, deliverables and expectations..." required rows={4} />
-            <div className="grid grid-cols-2 gap-3.5">
-              <Input label="Budget (₹) *" type="number" value={budget} onChange={e => setBudget(e.target.value)} placeholder="5000" required min="1" />
-              <div>
-                <label className="block text-[11px] font-bold text-[#6B7280] uppercase tracking-[0.5px] mb-1.5">
-                  Category
-                </label>
-                <select
-                  value={category}
-                  onChange={e => setCategory(e.target.value)}
-                  className="w-full py-3 px-3.5 bg-[#0D0E15] border-[1.5px] border-[#2D2D3F] rounded-[10px] text-[#F9FAFB] text-[14px] font-sans outline-none focus:outline-none focus:ring-0 focus:border-[#2D2D3F] box-border"
-                >
-                  {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
-                </select>
-              </div>
-            </div>
+            <Input label="Budget (₹) *" type="number" value={budget} onChange={e => setBudget(e.target.value)} placeholder="5000" required min="1" />
             <Input label="Required Skills" value={requiredSkills} onChange={e => setRequiredSkills(e.target.value)} placeholder="e.g. React, Spring Boot, MySQL, AWS (comma-separated)" />
 
             <div>

@@ -24,7 +24,6 @@ const ProfilePage          = lazy(() => import('./pages/ProfilePage'));
 
 const AdminUsersPage       = lazy(() => import('./pages/admin/AdminUsersPage'));
 const AdminProjectsPage    = lazy(() => import('./pages/admin/AdminProjectsPage'));
-const AdminCategoriesPage  = lazy(() => import('./pages/admin/AdminCategoriesPage'));
 const AdminReportsPage     = lazy(() => import('./pages/admin/AdminReportsPage'));
 const AdminActivityPage    = lazy(() => import('./pages/admin/AdminActivityPage'));
 
@@ -197,11 +196,6 @@ function App() {
         <Route path="/admin/projects" element={
           <ProtectedRoute><AdminGuard><AppShell><Suspense fallback={<PageLoader />}>
             <AdminProjectsPage />
-          </Suspense></AppShell></AdminGuard></ProtectedRoute>
-        } />
-        <Route path="/admin/categories" element={
-          <ProtectedRoute><AdminGuard><AppShell><Suspense fallback={<PageLoader />}>
-            <AdminCategoriesPage />
           </Suspense></AppShell></AdminGuard></ProtectedRoute>
         } />
         <Route path="/admin/reports" element={

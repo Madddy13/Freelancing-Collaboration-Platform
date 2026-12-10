@@ -168,9 +168,11 @@ export default function TeamPage() {
                       <Badge color={project.status === 'OPEN' ? 'green' : 'gray'}>{project.status}</Badge>
                     </div>
                     <h3 className="text-[18px] font-bold text-[#F9FAFB] m-0 mb-1">{project.title}</h3>
-                    <p className="text-[13px] text-[#6B7280] m-0">
-                      {project.category} · {project.requiredSkills}
-                    </p>
+                    {project.requiredSkills && (
+                      <p className="text-[13px] text-[#6B7280] m-0">
+                        {project.requiredSkills}
+                      </p>
+                    )}
                   </div>
 
                   <div className="flex gap-2 shrink-0">

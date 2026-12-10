@@ -25,7 +25,7 @@ export default function ProjectHistoryPage() {
       (tab === 'COMPLETED' && p.status === 'COMPLETED') ||
       (tab === 'ACTIVE' && (p.status === 'OPEN' || p.status === 'IN_PROGRESS')) ||
       (tab === 'CLOSED' && p.status === 'CLOSED');
-    const matchSearch = !search || p.title?.toLowerCase().includes(search.toLowerCase()) || p.category?.toLowerCase().includes(search.toLowerCase());
+    const matchSearch = !search || p.title?.toLowerCase().includes(search.toLowerCase());
     return matchTab && matchSearch;
   });
 
@@ -102,7 +102,7 @@ export default function ProjectHistoryPage() {
                   </Badge>
                 </div>
                 <p className="text-[13px] text-[#6B7280] mt-1 mb-0">
-                  {p.category || 'General'} · Posted: {p.createdAt ? new Date(p.createdAt).toLocaleDateString() : 'Recent'} · Type: {p.projectType}
+                  Posted: {p.createdAt ? new Date(p.createdAt).toLocaleDateString() : 'Recent'} · Type: {p.projectType}
                 </p>
               </div>
 

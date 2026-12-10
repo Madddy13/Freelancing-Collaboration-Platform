@@ -12,7 +12,6 @@ public class ProjectRequestDTO {
     private Double budget;
     private String deadline;
     private String requiredSkills;
-    private String category;
 
     private List<RoleRequirementDTO> roleRequirements;
 
@@ -38,9 +37,6 @@ public class ProjectRequestDTO {
 
     public String getRequiredSkills() { return requiredSkills; }
     public void setRequiredSkills(String requiredSkills) { this.requiredSkills = requiredSkills; }
-
-    public String getCategory() { return category; }
-    public void setCategory(String category) { this.category = category; }
 
     public List<RoleRequirementDTO> getRoleRequirements() { return roleRequirements; }
     public void setRoleRequirements(List<RoleRequirementDTO> roleRequirements) { this.roleRequirements = roleRequirements; }

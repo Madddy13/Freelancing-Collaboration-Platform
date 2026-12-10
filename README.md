@@ -60,7 +60,7 @@ The application adopts a decoupled **Microservices Architecture** where services
 | **Eureka Server** | `8761` | Service discovery and registration server. |
 | **API Gateway** | `8080` | Unified entry point, CORS handling, and load-balanced routing. |
 | **Auth Service** | `8081` | Authentication, JWT token issuance, User Profiles, Email verification & Certification file uploads. |
-| **Project Service** | `8082` | Project posting, Category management, Role requirements, Application tracking, Team forming & Reports. |
+| **Project Service** | `8082` | Project posting, Role requirements, Application tracking, Team forming & Reports. |
 | **Collaboration Service** | `8083` | Real-time WebSocket/STOMP chat, Task Kanban board management & Chat file sharing. |
 | **Frontend** | `3000` | Responsive single-page application built with React, React Router & Bootstrap. |
 
@@ -74,7 +74,7 @@ The application adopts a decoupled **Microservices Architecture** where services
 - Profile management with skill tagging, bio, and PDF certification upload.
 
 ### 📋 Project & Team Management
-- Create, browse, search, and filter freelancing projects by category and type.
+- Create, browse, search, and filter freelancing projects by skills and type.
 - Post specific role requirements per project.
 - Apply to projects, manage applicants (Accept/Reject), and automatically construct project teams.
 - Project status workflow: Open $\rightarrow$ In Progress $\rightarrow$ Completed.
@@ -85,7 +85,7 @@ The application adopts a decoupled **Microservices Architecture** where services
 - **Kanban Board**: Drag-and-drop or status-driven task creation, assignment, and tracking (`TODO`, `IN_PROGRESS`, `DONE`).
 
 ### 🛡️ Admin Dashboard & Moderation
-- Manage categories and inspect system-wide activity.
+- Manage users and inspect system-wide activity.
 - Moderate project postings and handle user reports.
 
 ---

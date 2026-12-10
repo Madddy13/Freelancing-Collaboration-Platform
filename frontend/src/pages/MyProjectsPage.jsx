@@ -75,7 +75,7 @@ export default function MyProjectsPage() {
   };
 
   const filtered = projects.filter(p =>
-    !search || p.title?.toLowerCase().includes(search.toLowerCase()) || p.category?.toLowerCase().includes(search.toLowerCase())
+    !search || p.title?.toLowerCase().includes(search.toLowerCase())
   );
 
   const actBtnClass =
@@ -155,7 +155,7 @@ export default function MyProjectsPage() {
 
               <h3 className="text-[16px] font-bold text-[#F9FAFB] m-0">{p.title}</h3>
               <p className="text-[12px] text-[#6B7280] m-0">
-                {p.category || 'General'} · Deadline: {p.deadline || 'Flexible'}
+                Deadline: {p.deadline || 'Flexible'}
               </p>
               <p className="text-[13px] text-[#9CA3AF] leading-[1.5] m-0 line-clamp-2">
                 {p.description}

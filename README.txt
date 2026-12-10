@@ -52,7 +52,7 @@
 - **Kanban Board**: Drag-and-drop task status tracking (`TODO`, `IN_PROGRESS`, `DONE`).
 
 ### 🛡️ Admin Management
-- Platform activity monitoring, user moderation, and category management.
+- Platform activity monitoring and user moderation.
 
 ---
 
@@ -98,7 +98,7 @@ The project follows a decoupled **Microservices Architecture** coordinated by **
 | 🪐 **Eureka Server** | `8761` | Service Registry & Discovery Server |
 | 🛡️ **API Gateway** | `8080` | Unified API entry point with CORS configuration & load balancing |
 | 🔐 **Auth Service** | `8081` | Authentication, User Profiles, JWT Tokens, Email Services |
-| 📦 **Project Service** | `8082` | Projects, Categories, Role Requirements & Applications |
+| 📦 **Project Service** | `8082` | Projects, Role Requirements & Applications |
 | 💬 **Collaboration Service** | `8083` | Real-time WebSocket Chat, Task Management (Kanban), File Uploads |
 | 💻 **Frontend** | `3000` | Single Page Application built with React 19 & Bootstrap |
 

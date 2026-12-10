@@ -29,7 +29,6 @@ public class Project {
     private Double budget;
     private String deadline;
     private String requiredSkills;
-    private String category;
 
     @Enumerated(EnumType.STRING)
     private ProjectStatus status = ProjectStatus.OPEN;
@@ -64,9 +63,6 @@ public class Project {
 
     public String getRequiredSkills() { return requiredSkills; }
     public void setRequiredSkills(String requiredSkills) { this.requiredSkills = requiredSkills; }
-
-    public String getCategory() { return category; }
-    public void setCategory(String category) { this.category = category; }
 
     public ProjectStatus getStatus() { return status; }
     public void setStatus(ProjectStatus status) { this.status = status; }

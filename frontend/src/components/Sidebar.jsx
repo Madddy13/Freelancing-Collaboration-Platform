@@ -23,7 +23,6 @@ const FREELANCER_LINKS = [
 const ADMIN_LINKS = [
   { to: '/admin/users',       icon: '👥', label: 'Manage users' },
   { to: '/admin/projects',    icon: '📋', label: 'Manage projects' },
-  { to: '/admin/categories',  icon: '📑', label: 'Manage categories' },
   { to: '/admin/reports',     icon: '📊', label: 'View reports' },
   { to: '/admin/activity',    icon: '⚡', label: 'Monitor platform activity' },
 ];

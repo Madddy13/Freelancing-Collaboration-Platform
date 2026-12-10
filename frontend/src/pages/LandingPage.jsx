@@ -127,7 +127,7 @@ export default function LandingPage() {
                 <h3 className="text-2xl font-bold text-white mb-3">For Freelancers</h3>
                 <p className="text-slate-400 mb-6 text-sm">Discover high-paying client contracts, submit competitive bids, and collaborate directly.</p>
                 <ul className="space-y-3 text-sm text-slate-300 mb-8">
-                  <li className="flex items-center gap-2">✓ Search projects filtered by category & budget</li>
+                  <li className="flex items-center gap-2">✓ Search projects filtered by skills & project type</li>
                   <li className="flex items-center gap-2">✓ Submit proposals with custom cover letters</li>
                   <li className="flex items-center gap-2">✓ Group chat directly with project team members</li>
                 </ul>

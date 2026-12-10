@@ -65,7 +65,6 @@ export default function ProjectListPage() {
     const matchFilter = filter === 'ALL' || p.projectType === filter || p.status === filter;
     const matchSearch = !search ||
       p.title?.toLowerCase().includes(search.toLowerCase()) ||
-      p.category?.toLowerCase().includes(search.toLowerCase()) ||
       p.requiredSkills?.toLowerCase().includes(search.toLowerCase());
     return matchFilter && matchSearch;
   });
@@ -104,7 +103,7 @@ export default function ProjectListPage() {
         <div className="flex items-center gap-2 bg-[#13141C] border-[1.5px] border-[#2D2D3F] focus-within:border-[#7C3AED] focus-within:shadow-[0_0_0_3px_rgba(124,58,237,0.15)] rounded-[10px] py-[9px] px-3.5 flex-1 min-w-[220px] transition-colors duration-200">
           <span className="text-[#6B7280] text-[15px]">🔍</span>
           <input
-            placeholder="Search by title, category, skills..."
+            placeholder="Search by title, skills..."
             value={search}
             onChange={e => setSearch(e.target.value)}
             className="border-0 outline-none focus:outline-none focus:ring-0 p-0 text-[14px] font-sans text-[#F9FAFB] w-full bg-transparent"
@@ -162,10 +161,11 @@ export default function ProjectListPage() {
                 </div>
 
                 <h3 className="text-[16px] font-bold text-[#F9FAFB] m-0 leading-[1.3]">{p.title}</h3>
-                <div className="flex gap-3.5 text-[12px] text-[#6B7280] flex-wrap">
-                  {p.category && <span>📁 {p.category}</span>}
-                  {p.deadline && <span>📅 {p.deadline}</span>}
-                </div>
+                {p.deadline && (
+                  <div className="flex gap-3.5 text-[12px] text-[#6B7280] flex-wrap">
+                    <span>📅 {p.deadline}</span>
+                  </div>
+                )}
 
                 {p.requiredSkills && (
                   <div className="flex flex-wrap gap-1.5">
@@ -249,7 +249,7 @@ export default function ProjectListPage() {
                   Apply: {selectedProject.title}
                 </h3>
                 <p className="text-[13px] text-[#6B7280] m-0">
-                  {selectedProject.category} · ₹{selectedProject.budget}
+                  {selectedProject.projectType === 'TEAM' ? 'Team Project' : 'Individual Project'} · ₹{selectedProject.budget}
                 </p>
               </div>
               <button

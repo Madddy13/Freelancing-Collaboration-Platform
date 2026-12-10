@@ -63,7 +63,7 @@ export default function DashboardPage() {
     '[animation-delay:0.22s]',
     '[animation-delay:0.28s]',
   ];
-
+  
   const quickActions = isClient
     ? [
         { label:'Post Project',   to:'/create-project',   icon:'✚',  boxClass:'bg-[#7C3AED15] border-[#7C3AED30]' },
@@ -217,7 +217,6 @@ export default function DashboardPage() {
                         <Badge color={p.projectType === 'TEAM' ? 'purple' : 'blue'}>
                           {p.projectType === 'TEAM' ? '👥 Team' : '👤 Solo'}
                         </Badge>
-                        <span className="text-[12px] text-[#6B7280]">{p.category || 'General'}</span>
                       </div>
                     </div>
                     <div className="text-right">
