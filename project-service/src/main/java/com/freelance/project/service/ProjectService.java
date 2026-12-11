@@ -8,7 +8,6 @@ import org.springframework.stereotype.Service;
 import java.util.*;
 
 import org.springframework.web.client.RestTemplate;
-import java.util.*;
 
 @Service
 public class ProjectService {
@@ -32,8 +31,6 @@ public class ProjectService {
         this.roleRequirementRepository = roleRequirementRepository;
         this.restTemplate = new RestTemplate();
     }
-    
-    
     public Project createProject(ProjectRequestDTO dto) 
     {
         Project project = new Project();
@@ -60,7 +57,6 @@ public class ProjectService {
         }
         return projectRepository.save(project);
     }
-
     public List<Project> getAllOpenProjects() 
     {
         return projectRepository.findByStatus(ProjectStatus.OPEN);
@@ -70,7 +66,6 @@ public class ProjectService {
     {
         return projectRepository.findAll();
     }
-
     public Project getProjectById(Long id) 
     {
         return projectRepository.findById(id).orElseThrow(() -> new RuntimeException("Project not found"));
@@ -93,7 +88,6 @@ public class ProjectService {
                 projectIds.add(app.getProjectId());
             }
         }
-
         List<TeamMember> members = teamMemberRepository.findByUserId(freelancerId);
         for (TeamMember m : members) 
         {
@@ -105,7 +99,6 @@ public class ProjectService {
                 });
             }
         }
-
         if (projectIds.isEmpty()) 
         {
             return List.of();
@@ -155,7 +148,7 @@ public class ProjectService {
         details.put("email", "freelancer" + userId + "@platform.com");
         return details;
     }
-
+    
     public List<Application> getApplicationsByProject(Long projectId) {
         List<Application> apps = applicationRepository.findByProjectId(projectId);
         for (Application app : apps) {
@@ -167,7 +160,7 @@ public class ProjectService {
         }
         return apps;
     }
-
+    
     public List<Application> getApplicationsByFreelancer(Long freelancerId) {
         return applicationRepository.findByFreelancerId(freelancerId);
     }
